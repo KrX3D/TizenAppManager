@@ -4,6 +4,9 @@
         "started": "Dienst gestartet."
     },
     "errors": {
+        "unsignedTpk": "Diese .tpk ist nicht signiert und kann nicht installiert werden. Nur unsignierte .wgt-Dateien werden automatisch signiert. Bitte eine signierte .tpk verwenden.",
+        "signingKeyUnreadable": "Der gespeicherte Signierschlüssel ist beschädigt. Im Browser (/remote, Sicherung) eine Sicherung mit Signierschlüssel wiederherstellen. Es wurde nichts installiert.",
+        "signingKeyNotSaved": "Der Signierschlüssel konnte nicht gespeichert werden. Prüfe den freien Speicher. Es wurde nichts installiert.",
         "debuggingNotEnabled": "Fehler: Verbindung zum SDB-Daemon konnte nicht hergestellt werden. Hast du die Host-PC-IP auf 127.0.0.1 gesetzt? Wenn ja, halte die Ein/Aus-Taste gedrückt, bis das Samsung-Logo erscheint.",
         "githubRateLimit": "GitHub-Limit erreicht: Ohne Token erlaubt GitHub nur 60 Anfragen pro Stunde. Versuche es nach {{time}} erneut oder hinterlege auf dem Startbildschirm einen GitHub-Token (GitHub-Token).",
         "githubRateLimitWithToken": "GitHub-Limit trotz deines Tokens erreicht. Versuche es nach {{time}} erneut.",

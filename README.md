@@ -28,6 +28,26 @@ If you're using Termux or would like to use TizenBrew Installer Desktop manually
 
 6. Run the application using `node .`.
 
+## Unsigned packages (below Tizen 7)
+
+A TV only installs packages with two signatures, `author-signature.xml` and `signature1.xml`. Some releases leave them out on purpose. The installer looks for both in the root of every package, no matter where it comes from (GitHub, USB, `/remote` file or link):
+
+| TV | Package | What happens |
+|---|---|---|
+| Tizen 7+ | any | Re-signed with your Samsung certificate. |
+| below 7 | signed | Installed unchanged. |
+| below 7 | unsigned `.wgt` | Signed on the TV, then installed. No Samsung account needed. |
+| below 7 | unsigned `.tpk` | Refused with an error message. |
+
+**Keep the signing key.** The first unsigned `.wgt` makes the TV create its own author key in `~/share/tizenbrewInstallerSigningKey.json`. A TV accepts an update only if it is signed with the same author key as the installed app. If the key is lost, apps signed with it have to be uninstalled before they can be updated.
+
+- "Delete certificate" on `/remote` removes only the Samsung certificate, never this key.
+- The backup on `/remote` includes the key unless you untick it. The file contains the key in readable form, so don't share it.
+- Each TV creates its own key. Restoring the backup on a second TV gives both the same one; if that TV already has a key, you are asked before it is replaced.
+- TizenBrew Installer Desktop keeps its key on the PC. Install an app always the same way, or copy the key over with a backup.
+
+The other certificate files come from the Tizen SDK, see [`tizen-sdk-certs`](client/services/tizenbrew-installer-service/tizen-sdk-certs/README.md). The "Tizen Developers CA" in there ends on 2027-01-01. The author certificate is made to end on the same day, because TVs check an ended certificate against the middle of its lifetime instead of today's date (according to the Tizen 5.5 and 6.5 source code).
+
 ## Repo lists
 
 Instead of typing repos on the TV, keep them in a text/markdown file on GitHub and add it under Saved Repos > Add repo list (e.g. `owner/repo/repos.md`, optional `@branch`; GitHub file URLs also work).
@@ -99,6 +119,7 @@ Privileges are declared in `client/config.xml`. The ones the newer features need
 
 - `remote/dashboard.js` (the `/remote` page script) and the inline scripts of `/github-token` parse as ES5 (Chrome 47); `remote/dashboard.html` has no inline scripts.
 - The built service bundle (`dist/index.js`) compiles on Node 4.4.3 (Tizen 5.5). This checks syntax only, not runtime APIs such as `Buffer.from`.
+- Signing an unsigned `.wgt` really runs on Node 4.4.3, including creating the key.
 - `client/ui/src/lang/en.json` and `de.json` have the same keys.
 
 Run the source checks locally with `npm install --prefix /tmp/tv-checks acorn@8` and `NODE_PATH=/tmp/tv-checks/node_modules node .github/scripts/check-tv-rules.js`.

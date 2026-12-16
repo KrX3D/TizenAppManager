@@ -27,6 +27,7 @@ var T = de ? {
   'installStatus.installing':'Wird auf dem TV installiert...', 'installStatus.installed':'Installation abgeschlossen.', 'installStatus.installFailed':'Installation fehlgeschlagen: ',
   'errors.badPackageId':'Das Paket hat eine ungültige Paket-ID in seiner config.xml und wurde nicht installiert.', 'errors.installTimeout':'Die Installation wurde nicht innerhalb von 3 Minuten fertig. Prüfe am TV, ob die App installiert wurde.',
   'errors.debuggingNotEnabled':'Keine Verbindung zum SDB-Dienst. Host-PC-IP im Entwicklermodus auf 127.0.0.1 setzen, dann TV neu starten.',
+  'errors.unsignedTpk':'Diese .tpk ist nicht signiert und kann nicht installiert werden. Nur unsignierte .wgt-Dateien werden automatisch signiert. Bitte eine signierte .tpk verwenden.', 'errors.signingKeyUnreadable':'Der gespeicherte Signierschlüssel ist beschädigt. Im Browser (/remote, Sicherung) eine Sicherung mit Signierschlüssel wiederherstellen. Es wurde nichts installiert.', 'errors.signingKeyNotSaved':'Der Signierschlüssel konnte nicht gespeichert werden. Prüfe den freien Speicher. Es wurde nichts installiert.', 'remote.signingKeyRestored':'Signierschlüssel wiederhergestellt', signingKey:'Signierschlüssel für unsignierte Apps', exportKey:'Signierschlüssel mitsichern', exportKeyHint:'Mit dem Signierschlüssel signiert der TV unsignierte .wgt-Dateien (unter Tizen 7). Geht er verloren, müssen damit signierte Apps vor einem Update deinstalliert werden. Die Sicherung enthält ihn lesbar, also nicht weitergeben.', badSigningKey:'Der Signierschlüssel in dieser Sicherung ist beschädigt.', signingKeyExists:'Dieser TV hat bereits einen anderen Signierschlüssel. Ersetzen? Apps, die mit dem bisherigen signiert wurden, müssen dann vor einem Update deinstalliert werden.', restoredKeepKey:'Wiederhergestellt. Der Signierschlüssel dieses TVs wurde behalten.',
   'errors.githubRateLimit':'GitHub-Limit erreicht. Ein Token hilft.', 'errors.githubRateLimitWithToken':'GitHub-Limit trotz Token erreicht.', 'errors.githubBadToken':'GitHub hat den Token abgelehnt.',
   reposHint:'GitHub-Repos, aus denen der TV installiert und nach Updates sucht.', add:'Hinzufügen', remove:'Entfernen', checkVersions:'Versionen prüfen', updateAll:'Alle aktualisieren',
   thRepo:'Repo', thInstalled:'Installiert', thLatest:'Neueste', install:'Installieren', update:'Aktualisieren', reinstall:'Neu installieren', versions:'Version…', upToDate:'aktuell',
@@ -51,7 +52,7 @@ var T = de ? {
   tvInfo:'TV', serviceTitle:'Installer-Dienst', model:'Modell', modelCode:'Modellcode', firmware:'Firmware', platform:'Tizen-Version', ip:'IP-Adresse',
   screen:'Bildschirm', storage:'Speicher frei', installerVersion:'Installer-Version', devMode:'Entwicklermodus (Host-PC-IP 127.0.0.1)', certificate:'Samsung-Zertifikat',
   tizen7:'Neu signieren nötig (Tizen 7+)', node:'Node.js im Dienst', yes:'ja', no:'nein', unknown:'unbekannt', present:'vorhanden', missing:'fehlt',
-  certHint:'Bei "Check certificate error" das gespeicherte Samsung-Zertifikat löschen; beim nächsten Installieren wird ein neues erstellt.', certDelete:'Zertifikat löschen', certDeleted:'Zertifikat gelöscht.',
+  certHint:'Bei "Check certificate error" das gespeicherte Samsung-Zertifikat löschen; beim nächsten Installieren wird ein neues erstellt. Der Signierschlüssel für unsignierte Apps bleibt erhalten.', certDelete:'Zertifikat löschen', certDeleted:'Zertifikat gelöscht.',
   tokenHint:'Erhöht das GitHub-Limit von 60 auf 5000 Anfragen pro Stunde. Nur Lesezugriff auf öffentliche Repos nötig. Der Token bleibt auf dem TV.',
   tokenCreate:'Token auf GitHub erstellen', tokenSave:'Auf TV speichern', tokenRemove:'Token entfernen', tokenSaved:'Token gespeichert: ', tokenNone:'Kein Token gespeichert.',
   tokenSent:'Gespeichert.', tokenRemoved:'Token entfernt.', badToken:'Das sieht nicht wie ein GitHub-Token aus.', rateLeft:'Noch {r} von {l} Anfragen, zurückgesetzt um {t}.',
@@ -81,6 +82,7 @@ var T = de ? {
   'installStatus.installing':'Installing on TV...', 'installStatus.installed':'Installation finished.', 'installStatus.installFailed':'Installation failed: ',
   'errors.badPackageId':'The package has an invalid package ID in its config.xml; it was not installed.', 'errors.installTimeout':'The installation did not finish within 3 minutes. Check on the TV whether the app was installed.',
   'errors.debuggingNotEnabled':'Cannot connect to the SDB daemon. Set Host PC IP to 127.0.0.1 in Developer Mode, then restart the TV.',
+  'errors.unsignedTpk':'This .tpk is not signed and cannot be installed. Only unsigned .wgt files are signed automatically. Please use a signed .tpk.', 'errors.signingKeyUnreadable':'The saved signing key is damaged. Restore a backup that includes the signing key in the browser (/remote, Backup). Nothing was installed.', 'errors.signingKeyNotSaved':'The signing key could not be saved. Check the free storage. Nothing was installed.', 'remote.signingKeyRestored':'Signing key restored', signingKey:'Signing key for unsigned apps', exportKey:'Include the signing key', exportKeyHint:'The TV signs unsigned .wgt files with this key (below Tizen 7). If it is lost, apps signed with it must be uninstalled before an update. The backup contains it in readable form, so do not share the file.', badSigningKey:'The signing key in this backup is damaged.', signingKeyExists:'This TV already has another signing key. Replace it? Apps signed with the current one must then be uninstalled before an update.', restoredKeepKey:'Restored. This TV kept its own signing key.',
   'errors.githubRateLimit':'GitHub limit reached. A token helps.', 'errors.githubRateLimitWithToken':'GitHub limit reached even with the token.', 'errors.githubBadToken':'GitHub rejected the token.',
   reposHint:'GitHub repos the TV installs from and checks for updates.', add:'Add', remove:'Remove', checkVersions:'Check versions', updateAll:'Update all',
   thRepo:'Repo', thInstalled:'Installed', thLatest:'Latest', install:'Install', update:'Update', reinstall:'Reinstall', versions:'Version…', upToDate:'up to date',
@@ -105,7 +107,7 @@ var T = de ? {
   tvInfo:'TV', serviceTitle:'Installer service', model:'Model', modelCode:'Model code', firmware:'Firmware', platform:'Tizen version', ip:'IP address',
   screen:'Screen', storage:'Free storage', installerVersion:'Installer version', devMode:'Developer mode (Host PC IP 127.0.0.1)', certificate:'Samsung certificate',
   tizen7:'Re-signing needed (Tizen 7+)', node:'Node.js in the service', yes:'yes', no:'no', unknown:'unknown', present:'present', missing:'missing',
-  certHint:'On "Check certificate error", delete the saved Samsung certificate; a new one is created on the next install.', certDelete:'Delete certificate', certDeleted:'Certificate deleted.',
+  certHint:'On "Check certificate error", delete the saved Samsung certificate; a new one is created on the next install. The signing key for unsigned apps is kept.', certDelete:'Delete certificate', certDeleted:'Certificate deleted.',
   tokenHint:'Raises the GitHub limit from 60 to 5000 requests per hour. Only read access to public repos is needed. The token stays on the TV.',
   tokenCreate:'Create token on GitHub', tokenSave:'Save on TV', tokenRemove:'Remove token', tokenSaved:'Token saved: ', tokenNone:'No token saved.',
   tokenSent:'Saved.', tokenRemoved:'Token removed.', badToken:'That does not look like a GitHub token.', rateLeft:'{r} of {l} requests left, resets at {t}.',
@@ -646,8 +648,10 @@ function renderService() {
   row(t, T.devMode, tv.tizen3 ? pill('Tizen 3', 'p-gray') : yn(tv.developerMode));
   row(t, T.tizen7, yn(tv.tizen7OrHigher));
   row(t, T.certificate, tv.hasCertificate ? pill(T.present, 'p-ok') : pill(T.missing, tv.tizen7OrHigher ? 'p-warn' : 'p-gray'));
+  if (tv.tizen7OrHigher === false) row(t, T.signingKey, tv.hasSigningKey ? pill(T.present, 'p-ok') : pill(T.none, 'p-gray'));
   row(t, T.node, tv.nodeVersion);
   el('certBox').className = tv.hasCertificate ? 'mt' : 'mt hidden';
+  el('bkKeyBox').className = tv.hasSigningKey ? 'mt' : 'mt hidden';
 }
 el('certDelete').onclick = function () {
   if (!confirm(T.certDelete + '?')) return;
@@ -694,12 +698,34 @@ function download(name, text, type) {
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1000);
 }
+function saveBackup(d) {
+  download('tizenbrew-installer-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(d, null, 2), 'application/json');
+}
 el('bkExport').onclick = function () {
+  var out = el('bkStatus'), withKey = lastState && lastState.tv && lastState.tv.hasSigningKey && el('bkKey').checked;
   ui('backup', el('bkToken').checked ? 'withToken' : '', function (err, d) {
-    if (err) return setText(el('bkStatus'), err, 'err');
-    download('tizenbrew-installer-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(d, null, 2), 'application/json');
+    if (err) return setText(out, err, 'err');
+    if (!withKey) return saveBackup(d);
+    postJson('/remote/api/signing-key/export', {}, function (status, res) {
+      if (status !== 200 || !res.ok) return setText(out, errText(res, status), 'err');
+      if (res.signingKey) d.signingKey = res.signingKey;
+      saveBackup(d);
+    });
   });
 };
+// Asks before another key on this TV is replaced.
+function restoreSigningKey(key, replace, out) {
+  postJson('/remote/api/signing-key/restore', { signingKey: key, replace: replace }, function (status, res) {
+    if (status === 409 && res.code === 'signingKeyExists') {
+      if (confirm(T.signingKeyExists)) restoreSigningKey(key, true, out);
+      else setText(out, T.restoredKeepKey, 'ok');
+      return;
+    }
+    if (status !== 200 || !res.ok) return setText(out, errText(res, status), 'err');
+    setText(out, T.restored, 'ok');
+    poll(false);
+  });
+}
 el('bkImport').onclick = function () {
   var f = el('bkFile').files[0], out = el('bkStatus');
   if (!f) return;
@@ -707,7 +733,14 @@ el('bkImport').onclick = function () {
   reader.onload = function () {
     var data; try { data = JSON.parse(reader.result); } catch (e) { return setText(out, T.badBackup, 'err'); }
     if (!confirm(T.importHint)) return;
-    ui('restore', data, function (err, d) { if (err) return setText(out, err, 'err'); setText(out, T.restored, 'ok'); renderSources(d); loadOverview(); });
+    // The service keeps the signing key; the TV app never gets to see it.
+    var key = data && data.signingKey;
+    if (key) delete data.signingKey;
+    ui('restore', data, function (err, d) {
+      if (err) return setText(out, err, 'err');
+      if (key) restoreSigningKey(key, false, out); else setText(out, T.restored, 'ok');
+      renderSources(d); loadOverview();
+    });
   };
   reader.readAsText(f);
 };

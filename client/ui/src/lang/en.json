@@ -4,6 +4,9 @@
         "started": "Service started."
     },
     "errors": {
+        "unsignedTpk": "This .tpk is not signed and cannot be installed. Only unsigned .wgt files are signed automatically. Please use a signed .tpk.",
+        "signingKeyUnreadable": "The saved signing key is damaged. Restore a backup that includes the signing key in the browser (/remote, Backup). Nothing was installed.",
+        "signingKeyNotSaved": "The signing key could not be saved. Check the free storage. Nothing was installed.",
         "debuggingNotEnabled": "Error: Could not connect to the SDB Daemon. Are you sure you changed the Host PC IP to 127.0.0.1? If you have, hold the power button till you see the Samsung logo.",
         "githubRateLimit": "GitHub limit reached: without a token GitHub allows only 60 requests per hour. Try again after {{time}}, or add a GitHub token on the home screen (GitHub token).",
         "githubRateLimitWithToken": "GitHub limit reached even with your token. Try again after {{time}}.",

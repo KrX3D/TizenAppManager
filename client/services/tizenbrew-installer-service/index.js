@@ -1,5 +1,7 @@
 "use strict";
 
+require('./utils/bufferFrom.js');
+
 const isTV = typeof tizen !== 'undefined';
 // Certificate checks stay on for the whole process. Only the Samsung
 // certificate hosts skip them (see utils/tls.js), and downloads retry
@@ -23,6 +25,8 @@ module.exports.onStart = function () {
     } = require('./utils/configuration.js');
     const { fetchRelease, verifyAsset } = require('./utils/GitHubAPI.js');
     const { createSamsungCertificate, resignPackage } = require('./utils/SamsungCertificateCreation.js');
+    const { SigningMode, inspectPackage, chooseSigningMode } = require('./utils/packageSigning.js');
+    const { hasSigningKey, readSigningKey, restoreSigningKey, getLocalCertificates } = require('./utils/localSigningKey.js');
     const { writeFileSync, readFileSync, readdirSync, statSync, mkdirSync, existsSync } = require('fs');
     const { setValue } = require('./utils/Buxton2.js');
     const { join, dirname } = require('path');
@@ -218,6 +222,7 @@ module.exports.onStart = function () {
                 tizen3: !!isTizen3,
                 developerMode: canConnectToDevice,
                 hasCertificate,
+                hasSigningKey: hasSigningKey(),
                 nodeVersion: process.version
             }
         });
@@ -402,6 +407,32 @@ module.exports.onStart = function () {
             .catch(err => res.status(502).json({ code: err.message, error: err.message }));
     });
 
+    // The key that signs unsigned apps, for the backup file. Only on request,
+    // never part of the state, log or activity list.
+    app.post(REMOTE_PATH + '/api/signing-key/export', (req, res) => {
+        if (!checkPin(req, res)) return;
+        res.set('Cache-Control', 'no-store');
+        try {
+            res.json({ ok: true, signingKey: readSigningKey() });
+        } catch (err) {
+            res.status(500).json({ code: err.message, error: err.message });
+        }
+    });
+    app.post(REMOTE_PATH + '/api/signing-key/restore', express.json({ limit: '32kb' }), (req, res) => {
+        if (!checkPin(req, res)) return;
+        try {
+            const result = restoreSigningKey(req.body && req.body.signingKey, !!(req.body && req.body.replace));
+            if (result === 'invalid') return res.status(400).json({ code: 'badSigningKey', error: 'The signing key in this backup is damaged.' });
+            if (result === 'exists') return res.status(409).json({ code: 'signingKeyExists', error: 'This TV already has another signing key.' });
+            logActivity({ kind: 'done', key: 'remote.signingKeyRestored' });
+            res.json({ ok: true });
+        } catch (err) {
+            res.status(500).json({ code: err.message, error: err.message });
+        }
+    });
+
+    // Deletes the Samsung certificate only. The signing key stays: without it
+    // apps signed on this TV could not be updated any more.
     app.post(REMOTE_PATH + '/api/certificate/delete', (req, res) => {
         if (!checkPin(req, res)) return;
         let result = deleteConfig();
@@ -584,28 +615,43 @@ module.exports.onStart = function () {
                     });
             }
 
-            function resignOrInstall(buffer) {
-                if (isTizen7OrHigher) {
-                    const config = readConfig();
-                    const certificates = {
-                        authorCert: Buffer.from(config.authorCert, 'base64').toString('binary'),
-                        distributorCert: Buffer.from(config.distributorCert, 'base64').toString('binary'),
-                        password: config.password
-                    };
+            function signAndInstall(getCertificates, buffer) {
+                wsConn.send(wsConn.Event(Events.InstallationStatus, 'installStatus.resigning'));
+                getCertificates()
+                    .then(certificates => resignPackage(certificates, buffer))
+                    .then(signedBuffer => {
+                        wsConn.send(wsConn.Event(Events.InstallationStatus, 'installStatus.parsing'));
+                        parseAndInstall(signedBuffer);
+                    })
+                    .catch(err => {
+                        wsConn.send(wsConn.Event(Events.Error, err.i18nKey || `Error resigning package: ${err.message}`));
+                    });
+            }
 
-                    wsConn.send(wsConn.Event(Events.InstallationStatus, 'installStatus.resigning'));
-                    resignPackage(certificates, buffer)
-                        .then(resignedBuffer => {
-                            wsConn.send(wsConn.Event(Events.InstallationStatus, 'installStatus.parsing'));
-                            parseAndInstall(resignedBuffer);
-                        })
-                        .catch(err => {
-                            wsConn.send(wsConn.Event(Events.Error, `Error resigning package: ${err.message}`));
-                        });
-                } else {
-                    wsConn.send(wsConn.Event(Events.InstallationStatus, 'installStatus.parsing'));
-                    parseAndInstall(buffer);
-                }
+            function getSamsungCertificates() {
+                const config = readConfig();
+                return Promise.resolve({
+                    authorCert: Buffer.from(config.authorCert, 'base64').toString('binary'),
+                    distributorCert: Buffer.from(config.distributorCert, 'base64').toString('binary'),
+                    password: config.password
+                });
+            }
+
+            function resignOrInstall(buffer) {
+                // Tizen 7+ always re-signs, so there is nothing to look at first.
+                const inspected = isTizen7OrHigher ? Promise.resolve(null) : inspectPackage(buffer);
+                inspected
+                    .then(info => {
+                        const mode = chooseSigningMode(isTizen7OrHigher, info);
+                        if (mode === SigningMode.SAMSUNG) return signAndInstall(getSamsungCertificates, buffer);
+                        if (mode === SigningMode.LOCAL) return signAndInstall(getLocalCertificates, buffer);
+                        if (mode === SigningMode.UNSIGNED_TPK) return wsConn.send(wsConn.Event(Events.Error, 'errors.unsignedTpk'));
+                        wsConn.send(wsConn.Event(Events.InstallationStatus, 'installStatus.parsing'));
+                        parseAndInstall(buffer);
+                    })
+                    .catch(err => {
+                        wsConn.send(wsConn.Event(Events.Error, `Error parsing package: ${err.message}`));
+                    });
             }
 
             function checkPrecondition() {

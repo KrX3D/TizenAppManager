@@ -39,7 +39,7 @@ function resignPackage(certificates, packageBuffer) {
             const filteredFiles = files.filter(file => file !== null);
 
             const p12Asn1 = forge.asn1.fromDer(certificates.distributorCert);
-            const distributorP12 = forge.pkcs12.pkcs12FromAsn1(p12Asn1, false, certificates.password);
+            const distributorP12 = forge.pkcs12.pkcs12FromAsn1(p12Asn1, false, certificates.distributorPassword || certificates.password);
             const p12Asn1Author = forge.asn1.fromDer(certificates.authorCert);
             const authorP12 = forge.pkcs12.pkcs12FromAsn1(p12Asn1Author, false, certificates.password);
 
