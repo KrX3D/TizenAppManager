@@ -56,3 +56,9 @@ jobs:
         run: |
           "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-syntax.js \
             client/services/tizenbrew-installer-service/dist/index.js
+
+      # The syntax check cannot see missing runtime functions.
+      - name: Sign a package with Node 4.4.3
+        run: |
+          "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-signing.js \
+            client/services/tizenbrew-installer-service/transpiled
