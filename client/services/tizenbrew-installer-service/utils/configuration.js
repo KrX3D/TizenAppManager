@@ -13,8 +13,11 @@ const {
     chmodSync
 } = require("fs");
 const { homedir } = require("os");
+const { moveLegacyFile } = require("./legacyFile.js");
 
-const CONFIG_PATH = `${homedir()}/share/tizenbrewInstallerConfig.json`;
+const CONFIG_PATH = `${homedir()}/share/tizenAppManagerConfig.json`;
+// Name before v2.0.0.
+moveLegacyFile(`${homedir()}/share/tizenbrewInstallerConfig.json`, CONFIG_PATH);
 
 function getDefaultConfig() {
     return {

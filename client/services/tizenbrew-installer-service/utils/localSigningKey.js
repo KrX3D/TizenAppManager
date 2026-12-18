@@ -5,12 +5,15 @@ const { randomBytes } = require('crypto');
 const { homedir } = require('os');
 const { join } = require('path');
 const forge = require('node-forge');
+const { moveLegacyFile } = require('./legacyFile.js');
 
 // The author key for unsigned .wgt files on TVs below Tizen 7. The TV accepts
 // an update only when its author key matches the installed app, so this key is
 // created once and kept. It has its own file because the Samsung certificate
 // config gets deleted on certificate errors.
-const KEY_PATH = join(homedir(), 'share', 'tizenbrewInstallerSigningKey.json');
+const KEY_PATH = join(homedir(), 'share', 'tizenAppManagerSigningKey.json');
+// Name before v2.0.0.
+moveLegacyFile(join(homedir(), 'share', 'tizenbrewInstallerSigningKey.json'), KEY_PATH);
 
 // Public constants of the Tizen SDK, see tizen-sdk-certs/README.md.
 const CA_KEY_PASSWORD = 'tizencertificatefordevelopercaroqkfwk';
