@@ -134,5 +134,20 @@
         "pinHint": "The PIN changes every time the installer service restarts. Keep this app open while you use the browser page.",
         "noAddress": "The TV address could not be found.",
         "installToast": "Installing {{name}} from the browser..."
+    },
+    "nav": {
+        "apps": "Apps",
+        "install": "Install",
+        "browser": "Browser access",
+        "settings": "Settings"
+    },
+    "home": {
+        "updateAvailable": "Update available",
+        "installed": "Installed",
+        "notInstalled": "Not installed",
+        "upToDate": "Up to date",
+        "checking": "Checking latest version...",
+        "ghDesc": "Any owner/repo with releases",
+        "usbDesc": ".wgt and .tpk files from a USB stick"
     }
 }

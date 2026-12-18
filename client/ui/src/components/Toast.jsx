@@ -28,14 +28,14 @@ const STYLES = {
     loading: 'bg-slate-700 border-slate-500 text-slate-100',
     success: 'bg-slate-900 border-emerald-500 text-emerald-300',
     error:   'bg-slate-900 border-red-500 text-red-300',
-    info:    'bg-slate-900 border-sky-500 text-sky-300',
+    info:    'bg-slate-900 border-ember-500 text-slate-100',
 };
 
 const ICON_STYLES = {
     loading: 'text-slate-300',
     success: 'text-emerald-400',
     error:   'text-red-400',
-    info:    'text-sky-400',
+    info:    'text-ember-400',
 };
 
 function ToastItem({ id, variant, message, onDismiss }) {

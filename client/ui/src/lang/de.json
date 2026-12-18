@@ -134,5 +134,20 @@
         "pinHint": "Die PIN ändert sich bei jedem Neustart des Installer-Dienstes. Diese App geöffnet lassen, solange die Browser-Seite benutzt wird.",
         "noAddress": "Die Adresse des TVs wurde nicht gefunden.",
         "installToast": "{{name}} wird vom Browser aus installiert..."
+    },
+    "nav": {
+        "apps": "Apps",
+        "install": "Installieren",
+        "browser": "Browserzugriff",
+        "settings": "Einstellungen"
+    },
+    "home": {
+        "updateAvailable": "Update verfügbar",
+        "installed": "Installiert",
+        "notInstalled": "Nicht installiert",
+        "upToDate": "Aktuell",
+        "checking": "Prüfe neueste Version...",
+        "ghDesc": "Beliebiges owner/repo mit Releases",
+        "usbDesc": ".wgt- und .tpk-Dateien vom USB-Stick"
     }
 }

@@ -127,10 +127,10 @@ export default function Home() {
     }, []);
 
     return (
-        <div className="relative isolate lg:px-8 pt-6">
+        <div className="relative isolate px-[3vw] pt-[2vh]">
             {context.state.sharedData.qrCodeShow && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-                    <div className="p-8 rounded-2xl shadow-2xl max-w-full">
+                    <div className="p-8 rounded-2xl shadow-2xl max-w-full bg-slate-900 text-white">
                         <h3 className="text-3xl font-bold mb-4">{t('resigning.resigningRequired')}</h3>
                         <p className="text-xl mb-4 whitespace-pre">{t('resigning.resigningRequiredDesc')}</p>
                         <img src={SignInQrCode} alt="Sign In QR Code" className="mt-2 w-80 h-80 max-w-full max-h-[60vw] object-contain mx-auto border-8 rounded-lg" />
@@ -140,103 +140,90 @@ export default function Home() {
                 </div>
             )}
 
-            <div className="mx-auto flex flex-wrap justify-center gap-x-2 top-4 relative">
-                <Item focusKey="home-card-install" upFocusKey="sn:focusable-item-1" onClick={() => {
+            <Item
+                focusKey="home-card-install"
+                upFocusKey="sn:focusable-item-1"
+                className="ember-banner no-zoom rounded-[3vh] h-[34vh] px-[3vw] py-[4vh] mb-[4vh] text-white"
+                onClick={() => {
                     context.state.client.send({ type: Events.InstallPackage, payload: { url: activeRepo } });
-                }}>
-                    <h3 className='text-indigo-400 text-base/7 font-semibold'>
-                        {installed ? (
-                            <span className='flex items-center gap-2'>
-                                <ArrowPathIcon className={`h-8 w-8 ${updateAvailable ? 'text-amber-400' : 'text-indigo-400'}`} />
-                                <span className={updateAvailable ? 'text-amber-400' : ''}>{t('installer.update', { label })}</span>
-                            </span>
-                        ) : (
-                            <span className='flex items-center gap-2'>
-                                <ArrowDownIcon className='h-8 w-8 text-indigo-400' />
-                                {t('installer.install', { label })}
-                            </span>
-                        )}
-                    </h3>
-                    <p className="mt-2 text-sm text-slate-300 break-all">Repo: {activeRepo}</p>
-                    {installed && installedVersion && (
-                        <p className="text-sm text-slate-300">
-                            {t('installer.installedVersion', { version: installedVersion })}
-                        </p>
-                    )}
-                    {latestVersion && (
-                        <p className={`text-sm mt-1 ${updateAvailable ? 'text-amber-400 font-semibold' : 'text-slate-400'}`}>
-                            Latest: {latestVersion}
-                            {latestSource === 'cache_fresh' ? ' (cached)' : ''}
-                            {latestSource === 'cache_stale' ? ' (cached, online check failed)' : ''}
-                            {updateAvailable ? ' ⬆ Update available' : (installed && latestSource === 'online') ? ' ✓ Up to date' : ''}
-                        </p>
-                    )}
-                    {loadingLatest && !latestVersion && (
-                        <p className="text-xs text-slate-500 mt-1">Checking latest version...</p>
-                    )}
-                    {!loadingLatest && !latestVersion && latestSource === 'unavailable' && (
-                        <p className="text-xs text-amber-400 mt-1">{latestError ? t(latestError.key, latestError.args) : t('installer.latestUnavailable')}</p>
-                    )}
-                    {latestVersion && latestError && (
-                        <p className="text-xs text-amber-400 mt-1">{t(latestError.key, latestError.args)}</p>
-                    )}
-                    {!isKnownRepo(activeRepo) && (
-                        <p className="text-xs text-slate-500 mt-1">{t('installer.versionUnknown')}</p>
-                    )}
-                </Item>
+                }}
+            >
+                <p className="uppercase tracking-widest font-bold text-[1.8vh] text-white/80">
+                    {updateAvailable ? t('home.updateAvailable') : installed ? t('home.installed') : t('home.notInstalled')}
+                </p>
+                <h2 className="text-[5.2vh] leading-tight font-bold mt-[1vh] truncate">{label}</h2>
+                <p className="text-[2.2vh] text-white/90 mt-[0.5vh] truncate">
+                    {installed && installedVersion ? installedVersion : ''}
+                    {installed && installedVersion && latestVersion && updateAvailable ? ' \u2192 ' + latestVersion : ''}
+                    {installed && installedVersion ? ' \u00b7 ' : ''}
+                    {activeRepo}
+                </p>
+                <div className="flex items-center mt-[2.5vh]">
+                    <span className="inline-flex items-center rounded-full bg-white text-ink font-bold text-[2.2vh] px-[1.6vw] py-[1.2vh] mr-[1vw]">
+                        {installed
+                            ? <ArrowPathIcon className="h-[2.6vh] w-[2.6vh] mr-[0.5vw]" />
+                            : <ArrowDownIcon className="h-[2.6vh] w-[2.6vh] mr-[0.5vw]" />}
+                        {installed ? t('installer.update', { label }) : t('installer.install', { label })}
+                    </span>
+                    <span className="text-[1.8vh] text-white/80">
+                        {latestVersion && !updateAvailable && installed && latestSource === 'online' ? '\u2713 ' + t('home.upToDate') : ''}
+                        {latestVersion && latestSource === 'cache_fresh' ? ' (cached)' : ''}
+                        {latestVersion && latestSource === 'cache_stale' ? ' (cached, online check failed)' : ''}
+                        {loadingLatest && !latestVersion ? t('home.checking') : ''}
+                    </span>
+                </div>
+                {!loadingLatest && !latestVersion && latestSource === 'unavailable' && (
+                    <p className="text-[1.7vh] text-amber-200 mt-[1vh]">{latestError ? t(latestError.key, latestError.args) : t('installer.latestUnavailable')}</p>
+                )}
+                {latestVersion && latestError && (
+                    <p className="text-[1.7vh] text-amber-200 mt-[1vh]">{t(latestError.key, latestError.args)}</p>
+                )}
+                {!isKnownRepo(activeRepo) && (
+                    <p className="text-[1.7vh] text-white/70 mt-[1vh]">{t('installer.versionUnknown')}</p>
+                )}
+            </Item>
 
-                <Item focusKey="home-card-usb" upFocusKey="sn:focusable-item-1" onClick={() => loc.route('/ui/dist/index.html/install-from-usb')}>
-                    <h3 className='text-indigo-400 text-base/7 font-semibold'>
-                        <span className='flex items-center gap-2'>
-                            <ArrowDownIcon className='h-8 w-8 text-indigo-400' />
-                            {t('installer.installFromUSB')}
-                        </span>
-                    </h3>
-                </Item>
-
-                <Item focusKey="home-card-gh" upFocusKey="sn:focusable-item-1" onClick={() => loc.route('/ui/dist/index.html/install-from-gh')}>
-                    <h3 className='text-indigo-400 text-base/7 font-semibold'>
-                        <span className='flex items-center gap-2'>
-                            <ArrowDownIcon className='h-8 w-8 text-indigo-400' />
-                            {t('installer.installFromGH')}
-                        </span>
-                    </h3>
-                </Item>
-
-                <Item focusKey="home-card-saved" upFocusKey="sn:focusable-item-1" onClick={() => loc.route('/ui/dist/index.html/saved-repos')}>
-                    <h3 className='text-violet-400 text-base/7 font-semibold'>
-                        <span className='flex items-center gap-2'>
-                            <BookmarkIcon className='h-8 w-8 text-violet-400' />
-                            {t('savedRepos.button')}
-                        </span>
-                    </h3>
-                    <p className="mt-2 text-sm text-slate-400">{t('savedRepos.desc', { count: context.state.sharedData.repoList.length })}</p>
-                    <p className="mt-1 text-xs text-slate-500 break-all">{t('savedRepos.active')}: {activeRepo}</p>
-                </Item>
-
-                <Item focusKey="home-card-token" upFocusKey="sn:focusable-item-1" onClick={() => loc.route('/ui/dist/index.html/github-token')}>
-                    <h3 className='text-slate-300 text-base/7 font-semibold'>
-                        <span className='flex items-center gap-2'>
-                            <KeyIcon className='h-8 w-8 text-slate-300' />
-                            {t('githubToken.button')}
-                        </span>
-                    </h3>
-                    <p className="mt-2 text-sm text-slate-400">{t('githubToken.desc')}</p>
-                    <p className={`mt-1 text-xs break-all ${githubToken ? 'text-emerald-400' : 'text-slate-500'}`}>
-                        {githubToken ? t('githubToken.saved', { token: maskToken(githubToken) }) : t('githubToken.none')}
-                    </p>
-                </Item>
-
-                <Item focusKey="home-card-remote" upFocusKey="sn:focusable-item-1" onClick={() => loc.route('/ui/dist/index.html/remote-access')}>
-                    <h3 className='text-slate-300 text-base/7 font-semibold'>
-                        <span className='flex items-center gap-2'>
-                            <ComputerDesktopIcon className='h-8 w-8 text-slate-300' />
-                            {t('remoteAccess.button')}
-                        </span>
-                    </h3>
-                    <p className="mt-2 text-sm text-slate-400">{t('remoteAccess.desc')}</p>
-                </Item>
+            <div className="flex flex-wrap">
+                <Tile focusKey="home-card-saved" icon={BookmarkIcon} accent
+                    title={t('savedRepos.button')}
+                    sub={t('savedRepos.desc', { count: context.state.sharedData.repoList.length })}
+                    onClick={() => loc.route('/ui/dist/index.html/saved-repos')} />
+                <Tile focusKey="home-card-gh" icon={ArrowDownIcon}
+                    title={t('installer.installFromGH')}
+                    sub={t('home.ghDesc')}
+                    onClick={() => loc.route('/ui/dist/index.html/install-from-gh')} />
+                <Tile focusKey="home-card-usb" icon={ArrowDownIcon}
+                    title={t('installer.installFromUSB')}
+                    sub={t('home.usbDesc')}
+                    onClick={() => loc.route('/ui/dist/index.html/install-from-usb')} />
+                <Tile focusKey="home-card-remote" icon={ComputerDesktopIcon}
+                    title={t('remoteAccess.button')}
+                    sub={t('remoteAccess.desc')}
+                    onClick={() => loc.route('/ui/dist/index.html/remote-access')} />
+                <Tile focusKey="home-card-token" icon={KeyIcon} last
+                    title={t('githubToken.button')}
+                    sub={githubToken ? t('githubToken.saved', { token: maskToken(githubToken) }) : t('githubToken.none')}
+                    subClass={githubToken ? 'text-emerald-400' : 'text-slate-400'}
+                    onClick={() => loc.route('/ui/dist/index.html/github-token')} />
             </div>
         </div>
+    );
+}
+
+function Tile({ focusKey, icon: Icon, title, sub, subClass, accent, last, onClick }) {
+    return (
+        <Item
+            focusKey={focusKey}
+            upFocusKey="home-card-install"
+            stopRight={last}
+            className="bg-slate-900 rounded-[2.4vh] p-[2.4vh] w-[17.8vw] h-[23vh] mr-[1.2vw] last:mr-0 mb-[2.4vh] overflow-hidden"
+            onClick={onClick}
+        >
+            <div className={`flex items-center justify-center rounded-[1.6vh] h-[6.4vh] w-[6.4vh] ${accent ? 'ember-gradient text-white' : 'bg-slate-800 text-ember-400'}`}>
+                <Icon className="h-[3.4vh] w-[3.4vh]" />
+            </div>
+            <h3 className="mt-[1.8vh] text-[2.3vh] font-semibold text-slate-100 leading-tight">{title}</h3>
+            <p className={`mt-[0.6vh] text-[1.7vh] leading-snug ${subClass || 'text-slate-400'}`}>{sub}</p>
+        </Item>
     );
 }
