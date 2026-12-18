@@ -12,7 +12,7 @@ export function normalizeRepo(repo) {
 }
 
 export function repoLabel(repo) {
-    if (!repo) return 'TizenBrew';
+    if (!repo) return '';
     var parts = repo.split('/');
     var last = parts[parts.length - 1];
     return last.charAt(0).toUpperCase() + last.slice(1);

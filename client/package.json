@@ -1,5 +1,5 @@
 {
-    "name": "TizenBrewInstaller",
+    "name": "TizenAppManager",
     "bin": "services/tizenbrew-installer-service/dist/index.js",
     "pkg": {
         "assets": [

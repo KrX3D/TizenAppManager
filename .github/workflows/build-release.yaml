@@ -99,23 +99,30 @@ jobs:
           MINOR=$(echo $CURRENT | cut -d. -f2)
           PATCH=$(echo $CURRENT | cut -d. -f3)
 
-          CANDIDATE_PATCH=$((PATCH + 1))
-          NEW_VERSION="${MAJOR}.${MINOR}.${CANDIDATE_PATCH}"
-          while git rev-parse -q --verify "refs/tags/v${NEW_VERSION}" >/dev/null; do
-            CANDIDATE_PATCH=$((CANDIDATE_PATCH + 1))
+          # A version set by hand in config.xml (e.g. 2.0.0) that has no tag
+          # yet is released as it is; otherwise the patch number goes up.
+          if git rev-parse -q --verify "refs/tags/v${CURRENT}" >/dev/null; then
+            CANDIDATE_PATCH=$((PATCH + 1))
             NEW_VERSION="${MAJOR}.${MINOR}.${CANDIDATE_PATCH}"
-          done
+            while git rev-parse -q --verify "refs/tags/v${NEW_VERSION}" >/dev/null; do
+              CANDIDATE_PATCH=$((CANDIDATE_PATCH + 1))
+              NEW_VERSION="${MAJOR}.${MINOR}.${CANDIDATE_PATCH}"
+            done
+          else
+            NEW_VERSION="${CURRENT}"
+          fi
 
           echo "New version: $NEW_VERSION"
           echo "RELEASE_VERSION=v${NEW_VERSION}" >> $GITHUB_ENV
 
-          sed -i "/<widget/s/version=\"${CURRENT}\"/version=\"${NEW_VERSION}\"/" client/config.xml
-
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add client/config.xml
-          git commit -m "chore: bump version to v${NEW_VERSION} [skip ci]"
-          git push origin HEAD:main
+          if [ "$NEW_VERSION" != "$CURRENT" ]; then
+            sed -i "/<widget/s/version=\"${CURRENT}\"/version=\"${NEW_VERSION}\"/" client/config.xml
+            git add client/config.xml
+            git commit -m "chore: bump version to v${NEW_VERSION} [skip ci]"
+            git push origin HEAD:main
+          fi
 
           git tag "v${NEW_VERSION}"
           git push origin "v${NEW_VERSION}"

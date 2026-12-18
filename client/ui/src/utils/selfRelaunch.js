@@ -12,14 +12,25 @@ function hasAlarm() {
     return typeof tizen !== 'undefined' && tizen.alarm && tizen.application;
 }
 
-export function scheduleRelaunch() {
+function addAlarms(appId) {
+    DELAYS.forEach(function(seconds) {
+        tizen.alarm.add(new tizen.AlarmRelative(seconds), appId);
+    });
+}
+
+// newAppId: the app ID inside the package being installed. It differs from
+// the running one when an update changes the app ID (v1.x to v2.0.0); the
+// firmware may refuse alarms for an app that is not installed yet, so the
+// running app's ID is the fallback.
+export function scheduleRelaunch(newAppId) {
     if (!hasAlarm()) return false;
     try {
-        var appId = tizen.application.getAppInfo().id;
+        var ownId = tizen.application.getAppInfo().id;
         tizen.alarm.removeAll();
-        DELAYS.forEach(function(seconds) {
-            tizen.alarm.add(new tizen.AlarmRelative(seconds), appId);
-        });
+        if (newAppId && newAppId !== ownId) {
+            try { addAlarms(newAppId); return true; } catch (_) { tizen.alarm.removeAll(); }
+        }
+        addAlarms(ownId);
         return true;
     } catch (err) {
         console.error('Could not schedule relaunch:', err);

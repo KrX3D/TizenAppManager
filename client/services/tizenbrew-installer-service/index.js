@@ -584,14 +584,6 @@ module.exports.onStart = function () {
                             return;
                         }
 
-                        if (payload.url && payload.url === 'reisxd/TizenBrewInstaller' &&
-                            !isTV && existsSync(`${homedir()}/share/tizenbrewInstallerConfig.json`)) {
-                            // Send the existing config to the TV
-                            PushFile(adbClient, '/home/owner/share/tizenbrewInstallerConfig.json', readFileSync(`${homedir()}/share/tizenbrewInstallerConfig.json`), () => {
-                                console.log('Config pushed to TV for Installer');
-                            });
-                        }
-
                         // Installing ourselves closes the app; let the UI schedule its relaunch first.
                         const selfUpdate = isTV && pkg.packageId === SELF_PACKAGE;
                         if (selfUpdate) wsConn.send(wsConn.Event(Events.SelfUpdate, { appId: pkg.appId }));
@@ -801,7 +793,7 @@ module.exports.onStart = function () {
             const accessInfo = { accessToken: body.access_token, userId: body.userId };
             const password = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-4);
             const authorInfo = {
-                name: 'TizenBrew',
+                name: 'TizenAppManager',
                 email: body.inputEmailID,
                 password,
                 privilegeLevel: 'Partner'

@@ -16,9 +16,8 @@ import {
 } from '../utils/versionInfo.js';
 import { useGitHubToken, maskToken } from '../utils/githubToken.js';
 
-const PKG_ID_TIZENBREW_USB_DEMO = 'xvvl3S1bTU';
-const PKG_ID_TIZENBREW_INSTALLER = 'xvvl3S1bTI';
-const APP_ID_TIZENBREW_USB_DEMO = 'xvvl3S1bTU.TizenBrewStandalone';
+import { PKG, PKG_ID } from '../utils/knownApps.js';
+import { APP_REPO } from '../utils/storageMigration.js';
 
 export default function Home() {
     const isTizenApiAvailable = typeof tizen !== 'undefined' && tizen.application && tizen.application.getAppInfo;
@@ -103,13 +102,13 @@ export default function Home() {
         const { client } = context.state;
         if (client !== null && client.socket && client.socket.readyState === WebSocket.OPEN && !didRunRef.current) {
             didRunRef.current = true;
-            if (ownPkgId === PKG_ID_TIZENBREW_USB_DEMO) {
+            if (ownPkgId === PKG_ID.USB_BOOTSTRAP) {
                 alert(t('installer.installingAgain'));
-                client.send({ type: Events.InstallPackage, payload: { url: 'reisxd/TizenBrewInstaller' } });
+                client.send({ type: Events.InstallPackage, payload: { url: APP_REPO } });
             }
             try {
-                if (ownPkgId === PKG_ID_TIZENBREW_INSTALLER) {
-                    tizen.application.getAppInfo(APP_ID_TIZENBREW_USB_DEMO);
+                if (ownPkgId === PKG_ID.APP_MANAGER) {
+                    tizen.application.getAppInfo(PKG.USB_BOOTSTRAP);
                     alert(t('installer.alreadyInstalled'));
                 }
             } catch (_) {}

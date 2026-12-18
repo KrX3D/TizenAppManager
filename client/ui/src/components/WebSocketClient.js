@@ -96,7 +96,7 @@ class Client {
             // A .wgt/.tpk uploaded from the browser page: install it like a USB file.
             case Events.SelfUpdate: {
                 // The installer is about to replace itself and will be closed.
-                scheduleRelaunch();
+                scheduleRelaunch(payload && payload.appId);
                 break;
             }
             case Events.RemoteInstall: {
