@@ -23,18 +23,16 @@
         "resigningDeviceSameNetwork": "Zorg ervoor dat uw apparaat op het zelfde netwerk is als uw TV."
     },
     "installer": {
-        "installTB": "TizenBrew installeren",
-        "updateTB": "TizenBrew updaten",
         "installFromUSB": "Installeren van USB",
         "installFromGH": "Installeren van GitHub",
         "selectToInstall": "Selecteer bestand om te installeren",
-        "installingAgain": "TizenBrew Installer is geinstalleerd als een USB Demo Package. Het zal nu worden geinstalleerd als een normaal pakket.",
-        "alreadyInstalled": "TizenBrew Installer als een USB Demo Package is geinstalleerd. U kunt het nu verwijderen.",
+        "installingAgain": "Tizen App Manager is geinstalleerd als een USB Demo Package. Het zal nu worden geinstalleerd als een normaal pakket.",
+        "alreadyInstalled": "Tizen App Manager als een USB Demo Package is geinstalleerd. U kunt het nu verwijderen.",
         "install": "{{label}} installeren",
         "update": "{{label}} bijwerken",
         "installedVersion": "Geïnstalleerd: {{version}}",
         "versionUnknown": "Versie: onbekend (aangepaste repo)",
-        "installTBI": "TizenBrew Installer installeren",
+        "installSelf": "Tizen App Manager installeren",
         "connectToTV": "Verbinden met TV"
     },
     "installerDesktop": {

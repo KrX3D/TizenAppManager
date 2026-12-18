@@ -1,4 +1,4 @@
-name: Build TizenBrew Installer and Release
+name: Build Tizen App Manager and Release
 
 on:
   push:
@@ -29,7 +29,7 @@ on:
         type: boolean
 
 # reisxd/tizen.js has no tags or releases; pin a commit so builds are
-# reproducible. Keep in sync with client/services/tizenbrew-installer-service/package.json.
+# reproducible. Keep in sync with client/services/app-manager-service/package.json.
 env:
   TIZENJS_REF: 45b00106149d0c8eff74ead4a979c909dd80efd6
 
@@ -47,7 +47,7 @@ jobs:
 
       - name: Install service and UI modules
         run: |
-          (cd client/services/tizenbrew-installer-service && npm install)
+          (cd client/services/app-manager-service && npm install)
           (cd client/ui && npm install --force)
 
       - name: Run tests
@@ -184,7 +184,7 @@ jobs:
           tag: v2.1.5-procursus7
 
       - name: Install modules, transpile service and build service
-        working-directory: client/services/tizenbrew-installer-service
+        working-directory: client/services/app-manager-service
         run: |
           sudo apt update
           sudo apt install -y expect zip coreutils
@@ -204,7 +204,7 @@ jobs:
 
       - name: Prepare Tizen Certificate
         run: |
-          echo "${{ secrets.TIZEN_AUTHOR_KEY }}" | base64 -d > "${GITHUB_WORKSPACE}/tizenbrew-author.p12"
+          echo "${{ secrets.TIZEN_AUTHOR_KEY }}" | base64 -d > "${GITHUB_WORKSPACE}/author.p12"
 
       # download.tizen.org no longer serves the certificate-generator zip that
       # tizenjs fetches (404). tizenjs skips that download when this folder
@@ -226,19 +226,19 @@ jobs:
             exit 1
           fi
 
-      - name: Build TizenBrew
+      - name: Build Tizen App Manager
         working-directory: client
         run: |
           mkdir release
-          tizenjs build . -t wgt -o release/TizenBrewInstaller.wgt --author "${GITHUB_WORKSPACE}/tizenbrew-author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/
+          tizenjs build . -t wgt -o release/TizenAppManager.wgt --author "${GITHUB_WORKSPACE}/author.p12" --authorPwd '${{ secrets.TIZEN_AUTHOR_KEY_PW }}' -p public --ignore node_modules,/.*\.wgt$/,/userwidget/,/release/
 
-      - name: Upload TizenBrew package artifact for Old Tizen
+      - name: Upload package artifact for Old Tizen
         uses: actions/upload-artifact@v6
         with:
           name: app-${{ github.sha }}-old.wgt
-          path: client/release/TizenBrewInstaller.wgt
+          path: client/release/TizenAppManager.wgt
 
-      - name: Release TizenBrew Build Results
+      - name: Release build results
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_VERSION }}

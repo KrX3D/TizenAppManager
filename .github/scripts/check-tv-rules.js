@@ -7,7 +7,7 @@ const path = require('path');
 const acorn = require('acorn');
 
 const root = path.resolve(__dirname, '..', '..');
-const utils = path.join(root, 'client/services/tizenbrew-installer-service/utils');
+const utils = path.join(root, 'client/services/app-manager-service/utils');
 const langDir = path.join(root, 'client/ui/src/lang');
 
 let failures = 0;
@@ -91,7 +91,7 @@ function checkLangKeys() {
     });
 }
 
-const remoteDir = path.join(root, 'client/services/tizenbrew-installer-service/remote');
+const remoteDir = path.join(root, 'client/services/app-manager-service/remote');
 checkEs5File(path.join(remoteDir, 'dashboard.js'));
 checkNoInlineScripts(path.join(remoteDir, 'dashboard.html'));
 checkEs5Scripts(path.join(utils, 'GitHubTokenHTMLPage.js'));

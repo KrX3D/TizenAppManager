@@ -4,7 +4,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const page = fs.readFileSync(path.join(__dirname, '../../client/services/tizenbrew-installer-service/remote/dashboard.js'), 'utf8');
+const page = fs.readFileSync(path.join(__dirname, '../../client/services/app-manager-service/remote/dashboard.js'), 'utf8');
 
 function pageFunction(name) {
     const start = page.indexOf('function ' + name + '(');
@@ -20,7 +20,7 @@ const APPLIST = [
     '\tUser\'s Application ',
     '\t Name \t AppID ',
     '\t=================================================',
-    '\t\'TizenBrew Installer\'\t \'xvvl3S1bTI.TizenBrewInstaller\'',
+    '\t\'Tizen App Manager\'\t \'xvvl3S1bTI.TizenAppManager\'',
     '\t\'TizenTube\'\t \'A2ZSVGVXAj.TizenTube\'',
     '\t\'\'\t \'org.example.noname\'',
     '\t\'TizenTube\'\t \'A2ZSVGVXAj.TizenTube\'',
@@ -31,7 +31,7 @@ const APPLIST = [
 describe('parseApplist (remote page)', () => {
     it('reads name and app ID, skips headers and duplicates', () => {
         assert.deepEqual(parseApplist(APPLIST), [
-            { appId: 'xvvl3S1bTI.TizenBrewInstaller', packageId: '', name: 'TizenBrew Installer', version: '', show: true },
+            { appId: 'xvvl3S1bTI.TizenAppManager', packageId: '', name: 'Tizen App Manager', version: '', show: true },
             { appId: 'A2ZSVGVXAj.TizenTube', packageId: '', name: 'TizenTube', version: '', show: true },
             { appId: 'org.example.noname', packageId: '', name: 'org.example.noname', version: '', show: true }
         ]);

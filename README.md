@@ -1,32 +1,35 @@
-# TizenBrew Installer
+<p align="center"><img src="client/icon.png" width="128" alt=""></p>
 
-TizenBrew Installer allows you to install TizenBrew and other Tizen apps easily, with resigning support for Tizen 7+ TVs!
+# Tizen App Manager
 
-[Discord Server Invite](https://discord.gg/m2P7v8Y2qR)
+Install, update and remove apps on Samsung Tizen TVs straight from GitHub releases, a USB stick or your phone's browser. Unsigned packages are signed on the TV (below Tizen 7), and Tizen 7+ TVs are re-signed with your Samsung certificate.
+
+- **Saved repos**: pick any release, see the changelog, update everything at once. Repo lists on GitHub keep several TVs in sync.
+- **Browser access**: a dashboard at `http://<tv-ip>:8091/remote` (PIN protected) to install files or links, manage repos and lists, and back up the settings.
+- **Desktop**: the same app for a PC or an Android phone (Termux) to install onto a TV over the network.
 
 ## Installation
 
-To install TizenBrew Installer, you'll need a PC or a mobile device. Since Samsung has shut down the service for the USB Demo Package creation, the only way is using TizenBrew Installer Desktop.
+You need a PC or an Android phone for the first install. Download Tizen App Manager Desktop for your system from the [latest release](https://github.com/KrX3D/TizenAppManager/releases/latest), start it, connect to the TV and choose **Install Tizen App Manager**. After that the TV app updates itself from Saved Repos.
 
-## TizenBrew Installer Desktop
+### Running Desktop from source
 
-TizenBrew Installer Desktop is TizenBrew Installer on your PC or (Android only) mobile device. Download the latest release from the [releases section](https://github.com/reisxd/TizenBrewInstaller/releases/latest).
+Useful on Termux or if you don't want a prebuilt binary:
 
-### Using TizenBrew Installer Desktop manually
+1. Install [Node.js](https://nodejs.org/) (on Android: [Termux](https://termux.com/) and `pkg install nodejs`).
+2. Install [git](https://git-scm.com/) (on Termux: `pkg install git`).
+3. `git clone https://github.com/KrX3D/TizenAppManager.git`
+4. `cd TizenAppManager/client/ui && npm install --force && npm run build`
+5. `cd ../services/app-manager-service && npm install`
+6. `node .`
 
-If you're using Termux or would like to use TizenBrew Installer Desktop manually, you can follow these steps:
+## Upgrading from 1.x
 
-1. Install [Node.js](https://nodejs.org/) (on Android, you can use [Termux](https://termux.com/) and install Node.js via `pkg install nodejs`).
+Version 2.0.0 is the first under the new name. The package (`xvvl3S1bTI`) is the same, so it installs over 1.x like any other update; the app ID changes from `xvvl3S1bTI.TizenBrewStandalone` to `xvvl3S1bTI.TizenAppManager`.
 
-2. Install [git](https://git-scm.com/) if you don't have it already (on Android/Termux, use `pkg install git`).
-
-3. Clone the repository using `git clone https://github.com/reisxd/TizenBrewInstaller.git`.
-
-4. Navigate to the `ui` folder using `cd TizenBrewInstaller/client/ui` and run `npm install --force && npm run build`.
-
-5. Navigate to the `tizenbrew-installer-service` folder using `cd ../services/tizenbrew-installer-service` and run `npm install`.
-
-6. Run the application using `node .`.
+- On first start the app moves its saved repos, lists, locks and GitHub token to the new storage names, and points entries for the old repo name at `KrX3D/TizenAppManager`. The service does the same for the saved Samsung certificate and the signing key.
+- To be safe, make a backup first: `/remote` > Backup > Download.
+- If the app does not start again by itself after the update, start it from the app list once.
 
 ## Unsigned packages (below Tizen 7)
 
@@ -39,14 +42,14 @@ A TV only installs packages with two signatures, `author-signature.xml` and `sig
 | below 7 | unsigned `.wgt` | Signed on the TV, then installed. No Samsung account needed. |
 | below 7 | unsigned `.tpk` | Refused with an error message. |
 
-**Keep the signing key.** The first unsigned `.wgt` makes the TV create its own author key in `~/share/tizenbrewInstallerSigningKey.json`. A TV accepts an update only if it is signed with the same author key as the installed app. If the key is lost, apps signed with it have to be uninstalled before they can be updated.
+**Keep the signing key.** The first unsigned `.wgt` makes the TV create its own author key in `~/share/tizenAppManagerSigningKey.json`. A TV accepts an update only if it is signed with the same author key as the installed app. If the key is lost, apps signed with it have to be uninstalled before they can be updated.
 
 - "Delete certificate" on `/remote` removes only the Samsung certificate, never this key.
 - The backup on `/remote` includes the key unless you untick it. The file contains the key in readable form, so don't share it.
 - Each TV creates its own key. Restoring the backup on a second TV gives both the same one; if that TV already has a key, you are asked before it is replaced.
-- TizenBrew Installer Desktop keeps its key on the PC. Install an app always the same way, or copy the key over with a backup.
+- Tizen App Manager Desktop keeps its key on the PC. Install an app always the same way, or copy the key over with a backup.
 
-The other certificate files come from the Tizen SDK, see [`tizen-sdk-certs`](client/services/tizenbrew-installer-service/tizen-sdk-certs/README.md). The "Tizen Developers CA" in there ends on 2027-01-01. The author certificate is made to end on the same day, because TVs check an ended certificate against the middle of its lifetime instead of today's date (according to the Tizen 5.5 and 6.5 source code).
+The other certificate files come from the Tizen SDK, see [`tizen-sdk-certs`](client/services/app-manager-service/tizen-sdk-certs/README.md). The "Tizen Developers CA" in there ends on 2027-01-01. The author certificate is made to end on the same day, because TVs check an ended certificate against the middle of its lifetime instead of today's date (according to the Tizen 5.5 and 6.5 source code).
 
 ## Repo lists
 
@@ -54,7 +57,7 @@ Instead of typing repos on the TV, keep them in a text/markdown file on GitHub a
 
 ```
 # Comments and blank lines are ignored
-reisxd/TizenBrew
+KrX3D/HomeDock
 - KrX3D/TizenTube        # bullets and trailing notes are fine
 someone/else/more-repos.md   # another list: shown nested, removed again if this line is removed
 ```
@@ -99,7 +102,7 @@ curl -s -X POST http://<tv-ip>:8091/remote/api/shell \
 
 ## Restart after a self-update (experimental)
 
-Installing the installer over itself closes the app on the TV. Just before that install, the service sends the TV app a `SelfUpdate` event (WebSocket event 12), and the app sets two `tizen.alarm` relaunch alarms, 25 s and 70 s later (`client/ui/src/utils/selfRelaunch.js`). The next start removes the leftover alarm. This applies to every install of the installer's own package on the TV: Saved Repos, dashboard upload or link, and USB.
+Installing the installer over itself closes the app on the TV. Just before that install, the service sends the TV app a `SelfUpdate` event (WebSocket event 12), and the app sets `tizen.alarm` relaunch alarms 7, 12, 20, 40 and 70 s later for the app ID inside the new package, falling back to its own ID (`client/ui/src/utils/selfRelaunch.js`). The next start removes the leftover alarms. This applies to every install of the installer's own package on the TV: Saved Repos, dashboard upload or link, and USB.
 
 Whether the alarms survive an update of the same package depends on the firmware. If the app does not come back, start it by hand.
 
@@ -137,7 +140,7 @@ The release workflow (`.github/workflows/build-release.yaml`) uses these reposit
 
 All three Tizen secrets are required. The workflow checks them first and stops with an error naming the missing one, before it bumps the version or tags.
 
-`tizen.js` (reisxd) has no tags, so it is pinned to a commit: `TIZENJS_REF` in the workflow and the `tizen` dependency in `client/services/tizenbrew-installer-service/package.json` (and its lockfile). Change all of them together to update it.
+`tizen.js` (reisxd) has no tags, so it is pinned to a commit: `TIZENJS_REF` in the workflow and the `tizen` dependency in `client/services/app-manager-service/package.json` (and its lockfile). Change all of them together to update it.
 
 ### Creating `TIZEN_CERT_BUNDLE`
 
@@ -151,3 +154,11 @@ Remove-Item "$env:TEMP\tizen-cert.tgz"
 ```
 
 The printed length should be around 3,300 (GitHub's secret limit is 48,000 characters). Paste the clipboard as the secret value. Only this one file is needed because the build runs `tizenjs` with `-p public`.
+
+## Thanks
+
+Tizen App Manager started as a fork of [TizenBrew Installer](https://github.com/reisxd/TizenBrewInstaller) by Reis Can ([reisxd](https://github.com/reisxd)). Thank you for the original app and for [tizen.js](https://github.com/reisxd/tizen.js), which this app still uses.
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE). Copyright of the original code: Reis Can and contributors.

@@ -4,7 +4,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { join } = require('path');
 
-const SERVICE = join(__dirname, '../../client/services/tizenbrew-installer-service');
+const SERVICE = join(__dirname, '../../client/services/app-manager-service');
 const JSZip = require(join(SERVICE, 'node_modules/jszip'));
 const { parsePackage } = require(join(SERVICE, 'utils/PackageInstallation.js'));
 

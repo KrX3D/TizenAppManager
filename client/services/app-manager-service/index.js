@@ -97,7 +97,7 @@ module.exports.onStart = function () {
     }
     function requireUI(res) {
         if (wsClient) return true;
-        res.status(503).json({ code: 'notOpen', error: 'TizenBrew Installer is not open on the TV. Open it and try again.' });
+        res.status(503).json({ code: 'notOpen', error: 'Tizen App Manager is not open on the TV. Open it and try again.' });
         return false;
     }
 
@@ -167,7 +167,7 @@ module.exports.onStart = function () {
     }
 
     if (!isTV) {
-        console.log('Open up http://localhost:8091/ui/dist/index.html to access the TizenBrew Installer.');
+        console.log('Open up http://localhost:8091/ui/dist/index.html to access Tizen App Manager.');
         app.use(express.static(clientRoot()));
     }
 
@@ -282,7 +282,7 @@ module.exports.onStart = function () {
                 if (!existsSync(dir)) mkdirRecursive(dir);
                 path = dir + '/remote-upload.pkg';
             } else {
-                path = join(tmpdir(), 'tizenbrew-remote-upload.pkg');
+                path = join(tmpdir(), 'tam-remote-upload.pkg');
             }
             writeFileSync(path, buffer);
             setRemoteStatus({ kind: 'progress', key: 'remote.sent', args: { name } });

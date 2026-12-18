@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const { join } = require('path');
 
-const SERVICE = join(__dirname, '../../client/services/tizenbrew-installer-service');
+const SERVICE = join(__dirname, '../../client/services/app-manager-service');
 const { moveLegacyFile } = require(join(SERVICE, 'utils/legacyFile.js'));
 
 function tmp() { return fs.mkdtempSync(join(os.tmpdir(), 'tam-legacy-')); }

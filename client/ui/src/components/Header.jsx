@@ -4,7 +4,7 @@ import { setFocus } from '@noriginmedia/norigin-spatial-navigation';
 import { useEffect, useContext } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { GlobalStateContext } from './ClientContext.jsx';
-import TBLogo from '../assets/tizenbrew.svg';
+import Logo from '../assets/logo.svg';
 import { useTranslation } from 'react-i18next';
 
 function Button({ children, route, focus, focusKey }) {
@@ -47,7 +47,7 @@ export default function Header() {
                 <div className="flex lg:flex-1">
                     <a href="#" className="-m-1.5 p-1.5">
                         <img
-                            src={TBLogo}
+                            src={Logo}
                             className="h-[8vh] w-auto"
                         />
                     </a>

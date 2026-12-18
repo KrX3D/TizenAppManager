@@ -7,11 +7,11 @@ const { join } = require('path');
 const crypto = require('crypto');
 
 // The signing key is stored below the home directory.
-const HOME = fs.mkdtempSync(join(os.tmpdir(), 'tbi-signing-'));
+const HOME = fs.mkdtempSync(join(os.tmpdir(), 'tam-signing-'));
 process.env.HOME = HOME;
 process.env.USERPROFILE = HOME;
 
-const SERVICE = join(__dirname, '../../client/services/tizenbrew-installer-service');
+const SERVICE = join(__dirname, '../../client/services/app-manager-service');
 const JSZip = require(join(SERVICE, 'node_modules/jszip'));
 const forge = require(join(SERVICE, 'node_modules/node-forge'));
 const { inspectPackage, chooseSigningMode } = require(join(SERVICE, 'utils/packageSigning.js'));

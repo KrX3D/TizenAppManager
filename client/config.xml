@@ -18,7 +18,7 @@
     <tizen:privilege name="http://tizen.org/privilege/alarm"/>
     <tizen:profile name="tv-samsung"/>
     <tizen:service id="xvvl3S1bTI.InstallerService">
-        <tizen:content src="services/tizenbrew-installer-service/dist/index.js"/>
+        <tizen:content src="services/app-manager-service/dist/index.js"/>
         <tizen:name>TizenAppManagerService</tizen:name>
         <tizen:description>Tizen App Manager service</tizen:description>
     </tizen:service>

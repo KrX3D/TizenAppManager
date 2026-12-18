@@ -39,7 +39,7 @@ jobs:
           node-version: 22
 
       - name: Build service bundle
-        working-directory: client/services/tizenbrew-installer-service
+        working-directory: client/services/app-manager-service
         run: |
           npm ci --include=dev --no-audit --no-fund
           npm run build
@@ -55,10 +55,10 @@ jobs:
       - name: Compile bundle with Node 4.4.3
         run: |
           "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-syntax.js \
-            client/services/tizenbrew-installer-service/dist/index.js
+            client/services/app-manager-service/dist/index.js
 
       # The syntax check cannot see missing runtime functions.
       - name: Sign a package with Node 4.4.3
         run: |
           "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-signing.js \
-            client/services/tizenbrew-installer-service/transpiled
+            client/services/app-manager-service/transpiled

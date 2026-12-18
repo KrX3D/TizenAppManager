@@ -25,7 +25,7 @@ function fetchRelease(repo, tag, token) {
     const url = tag
         ? `https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`
         : `https://api.github.com/repos/${repo}/releases/latest`;
-    const headers = { 'User-Agent': 'TizenBrewInstaller' };
+    const headers = { 'User-Agent': 'TizenAppManager' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
     // The token is only ever sent with certificate checks on. Without a
     // token nothing secret goes out, so a certificate error may fall back

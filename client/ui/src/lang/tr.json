@@ -23,15 +23,13 @@
         "resigningDeviceSameNetwork": "Cihazınızın TV ile aynı ağda olduğundan emin olun."
     },
     "installer": {
-        "installTB": "TizenBrew'ı Kur",
-        "installTBI": "TizenBrew Installer'ı Kur",
+        "installSelf": "Tizen App Manager'ı Kur",
         "connectToTV": "TV'ye Bağlan",
-        "updateTB": "TizenBrew'ı Güncelle",
         "installFromUSB": "USB'den Kur",
         "installFromGH": "GitHub'dan Kur",
         "selectToInstall": "Kurmak için dosyas seç",
-        "installingAgain": "TizenBrew Installer, USB Demo paketi olarak yüklüdür. Şimdi normal paket olarak yeniden yüklenecektir.",
-        "alreadyInstalled": "TizenBrew Installer, USB Demo paketi olarak yüklüdür. Şimdi USB Demo paketini kaldırabilirsiniz.",
+        "installingAgain": "Tizen App Manager, USB Demo paketi olarak yüklüdür. Şimdi normal paket olarak yeniden yüklenecektir.",
+        "alreadyInstalled": "Tizen App Manager, USB Demo paketi olarak yüklüdür. Şimdi USB Demo paketini kaldırabilirsiniz.",
         "install": "{{label}} Kur",
         "update": "{{label}} Güncelle",
         "installedVersion": "Kurulu: {{version}}",

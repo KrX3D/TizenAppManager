@@ -37,13 +37,13 @@ var T = de ? {
   sync:'Jetzt synchronisieren', syncing:'Wird synchronisiert...', synced:'Synchronisiert.', enable:'Aktivieren', disable:'Deaktivieren',
   nested:'verschachtelt', disabled:'deaktiviert', listError:'Fehler beim Laden', repos:' Repos', empty:'Keine Einträge.',
   badRepo:'Bitte als "owner/repo" eingeben.', badList:'Bitte als "owner/repo/pfad/datei.md" (oder .txt/.list) eingeben.', confirmRemove:'Wirklich entfernen?',
-  timeout:'Der TV hat nicht rechtzeitig geantwortet.', notOpen:'TizenBrew Installer ist auf dem TV nicht geöffnet. Bitte öffnen.',
+  timeout:'Der TV hat nicht rechtzeitig geantwortet.', notOpen:'Tizen App Manager ist auf dem TV nicht geöffnet. Bitte öffnen.',
   appsTitle:'Apps auf dem TV', appsHint:'Alle installierten Apps, auch versteckte Dienste. Eigene Apps starten oder entfernen, vorinstallierte Samsung-Apps entfernen (Debloat).',
   appsWarn:'Vorinstallierte Apps zu entfernen ist auf eigene Gefahr: manche lassen sich nicht entfernen, manche kommen mit einem Firmware-Update zurück, und Sprachassistenten zu entfernen kann die Mikrofon-Taste lahmlegen. Rückgängig nur per Werksreset.',
   reload:'Neu laden', presetBtn:'Debloat-Vorschlag auswählen', exportList:'Liste exportieren', uninstallSel:'Ausgewählte deinstallieren', filter:'Apps filtern...',
   chipAll:'Alle', appsLoaded:' Apps geladen in ', removing:'wird entfernt...', chipSystem:'System', chipApps:'Apps', chipHidden:'Versteckt', chipPreset:'Debloat-Vorschlag', chipSelected:'Ausgewählt',
   thName:'Name', thId:'App-ID / Paket', thType:'Typ', thCategory:'Kategorie', thRisk:'Risiko', thVersion:'Version',
-  typeSystem:'System', typeApp:'App', typeYours:'TizenBrew', hiddenTag:'versteckt', launch:'Starten',
+  typeSystem:'System', typeApp:'App', typeYours:'Eigene', hiddenTag:'versteckt', launch:'Starten',
   riskLow:'gering', riskMed:'mittel', riskHigh:'hoch',
   catAds:'Werbung / Tracking', catAmbient:'Ambient / Bildschirmschoner', catIot:'SmartThings / IoT', catVoice:'Sprachassistent', catExtras:'Extras', catStore:'Store / Bezahlung', catSystem:'System', catApp:'App', catPreApp:'Vorinstallierte App',
   loadingApps:'Apps werden geladen...', appsFromSdb:'Liste kommt aus "0 applist" (ohne Typ- und Versionsinfos).',
@@ -57,7 +57,7 @@ var T = de ? {
   tokenCreate:'Token auf GitHub erstellen', tokenSave:'Auf TV speichern', tokenRemove:'Token entfernen', tokenSaved:'Token gespeichert: ', tokenNone:'Kein Token gespeichert.',
   tokenSent:'Gespeichert.', tokenRemoved:'Token entfernt.', badToken:'Das sieht nicht wie ein GitHub-Token aus.', rateLeft:'Noch {r} von {l} Anfragen, zurückgesetzt um {t}.',
   exportTitle:'Exportieren', exportHint:'Gespeicherte Repos, Listen und Sperren als Datei sichern, z. B. um sie auf den zweiten TV zu übertragen.', exportToken:'GitHub-Token mitsichern', exportBtn:'Sicherung herunterladen',
-  importTitle:'Wiederherstellen', importHint:'Eine Sicherungsdatei laden. Ersetzt die gespeicherten Repos und Listen auf diesem TV.', importBtn:'Wiederherstellen', badBackup:'Das ist keine TizenBrew-Installer-Sicherung.', restored:'Wiederhergestellt.',
+  importTitle:'Wiederherstellen', importHint:'Eine Sicherungsdatei laden. Ersetzt die gespeicherten Repos und Listen auf diesem TV.', importBtn:'Wiederherstellen', badBackup:'Das ist keine Sicherung von Tizen App Manager.', restored:'Wiederhergestellt.',
   failed:'Fehler: '
 } : {
   pinTitle:'Enter PIN', pinHint:'The 6-digit PIN is shown on the TV under "Browser access".', pinSave:'Continue',
@@ -92,13 +92,13 @@ var T = de ? {
   sync:'Sync now', syncing:'Syncing...', synced:'Synced.', enable:'Enable', disable:'Disable',
   nested:'nested', disabled:'disabled', listError:'failed to load', repos:' repos', empty:'Nothing here.',
   badRepo:'Enter it as "owner/repo".', badList:'Enter it as "owner/repo/path/file.md" (or .txt/.list).', confirmRemove:'Remove it?',
-  timeout:'The TV did not answer in time.', notOpen:'TizenBrew Installer is not open on the TV. Open it there.',
+  timeout:'The TV did not answer in time.', notOpen:'Tizen App Manager is not open on the TV. Open it there.',
   appsTitle:'Apps on the TV', appsHint:'Every installed app, hidden services included. Launch or remove your own apps, remove preinstalled Samsung apps (debloat).',
   appsWarn:'Removing preinstalled apps is at your own risk: some cannot be removed, some come back with a firmware update, and removing voice assistants can break the mic button. Only a factory reset undoes it.',
   reload:'Reload', presetBtn:'Select debloat suggestion', exportList:'Export list', uninstallSel:'Uninstall selected', filter:'Filter apps...',
   chipAll:'All', appsLoaded:' apps loaded in ', removing:'removing...', chipSystem:'System', chipApps:'Apps', chipHidden:'Hidden', chipPreset:'Debloat suggestion', chipSelected:'Selected',
   thName:'Name', thId:'App ID / package', thType:'Type', thCategory:'Category', thRisk:'Risk', thVersion:'Version',
-  typeSystem:'System', typeApp:'App', typeYours:'TizenBrew', hiddenTag:'hidden', launch:'Launch',
+  typeSystem:'System', typeApp:'App', typeYours:'Own', hiddenTag:'hidden', launch:'Launch',
   riskLow:'low', riskMed:'medium', riskHigh:'high',
   catAds:'Ads / tracking', catAmbient:'Ambient / screensaver', catIot:'SmartThings / IoT', catVoice:'Voice assistant', catExtras:'Extras', catStore:'Store / payments', catSystem:'System', catApp:'App', catPreApp:'Preinstalled app',
   loadingApps:'Loading apps...', appsFromSdb:'List comes from "0 applist" (no type or version info).',
@@ -112,7 +112,7 @@ var T = de ? {
   tokenCreate:'Create token on GitHub', tokenSave:'Save on TV', tokenRemove:'Remove token', tokenSaved:'Token saved: ', tokenNone:'No token saved.',
   tokenSent:'Saved.', tokenRemoved:'Token removed.', badToken:'That does not look like a GitHub token.', rateLeft:'{r} of {l} requests left, resets at {t}.',
   exportTitle:'Export', exportHint:'Save saved repos, lists and locks as a file, e.g. to copy them to your second TV.', exportToken:'Include the GitHub token', exportBtn:'Download backup',
-  importTitle:'Restore', importHint:'Load a backup file. Replaces the saved repos and lists on this TV.', importBtn:'Restore', badBackup:'That is not a TizenBrew Installer backup.', restored:'Restored.',
+  importTitle:'Restore', importHint:'Load a backup file. Replaces the saved repos and lists on this TV.', importBtn:'Restore', badBackup:'That is not a Tizen App Manager backup.', restored:'Restored.',
   failed:'Error: '
 };
 
@@ -479,7 +479,7 @@ var RULES = [
   [/gaminghub|music-flex|weather|reminder|contentsbrowser/i, 'catExtras', 'low'],
   [/netflix|youtube|amazon|primevideo|disney|spotify|appletv|dazn|joyn|rakuten|deezer|twitch|plex|zattoo|waipu/i, 'catPreApp', 'low']
 ];
-var OWN_PACKAGES = ['xvvl3S1bvH','xvvl3S1bTI','xvvl3S1bTU','krx3dYtV01'];
+var OWN_PACKAGES = ['xvvl3S1bTI','xvvl3S1bTU','krx3dTtSt1','krx3dYtV01'];
 var SYSTEM_ID = /^(com\.samsung|org\.tizen|com\.tizen|org\.volt|samsung\.|com\.samsungtv)/i;
 var apps = [], appSource = '', selected = {}, appChip = 'all', appResults = {}, appsLoading = false, uninstalling = false;
 function classify(a) {
@@ -699,7 +699,7 @@ function download(name, text, type) {
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1000);
 }
 function saveBackup(d) {
-  download('tizenbrew-installer-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(d, null, 2), 'application/json');
+  download('tizen-app-manager-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(d, null, 2), 'application/json');
 }
 el('bkExport').onclick = function () {
   var out = el('bkStatus'), withKey = lastState && lastState.tv && lastState.tv.hasSigningKey && el('bkKey').checked;

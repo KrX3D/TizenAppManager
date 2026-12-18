@@ -50,7 +50,7 @@ function issueAuthorCertificate(publicKey) {
     // so that has to lie within the CA's lifetime.
     cert.validity.notBefore = new Date(Date.UTC(2020, 0, 1));
     cert.validity.notAfter = ca.validity.notAfter;
-    cert.setSubject([{ name: 'commonName', value: 'TizenBrewInstaller' }]);
+    cert.setSubject([{ name: 'commonName', value: 'TizenAppManager' }]);
     cert.setIssuer(ca.subject.attributes);
     cert.setExtensions([
         { name: 'basicConstraints', cA: false },

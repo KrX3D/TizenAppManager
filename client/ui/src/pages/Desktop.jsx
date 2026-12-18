@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'preact-iso';
 import { Events } from '../components/WebSocketClient.js';
 import { useEffect } from 'preact/hooks';
+import { APP_REPO } from '../utils/storageMigration.js';
+import { repoLabel } from '../utils/versionInfo.js';
 
 export default function Desktop() {
     const context = useContext(GlobalStateContext);
@@ -75,7 +77,7 @@ export default function Desktop() {
                             <h3 className='text-indigo-400 text-base/7 font-semibold'>
                                 <span className='flex items-center gap-2'>
                                     <ArrowDownIcon className='h-8 w-8 text-indigo-400' />
-                                    {t('installer.installTB')}
+                                    {t('installer.install', { label: repoLabel(context.state.sharedData.activeRepo) })}
                                 </span>
                             </h3>
                         </Item>
@@ -83,14 +85,14 @@ export default function Desktop() {
                             context.state.client.send({
                                 type: Events.InstallPackage,
                                 payload: {
-                                    url: 'reisxd/TizenBrewInstaller'
+                                    url: APP_REPO
                                 }
                             })
                         }}>
                             <h3 className='text-indigo-400 text-base/7 font-semibold'>
                                 <span className='flex items-center gap-2'>
                                     <ArrowDownIcon className='h-8 w-8 text-indigo-400' />
-                                    {t('installer.installTBI')}
+                                    {t('installer.installSelf')}
                                 </span>
                             </h3>
                         </Item>
