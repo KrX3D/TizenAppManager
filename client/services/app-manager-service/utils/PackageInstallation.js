@@ -42,20 +42,23 @@ function parsePackage(buffer) {
                 return configXmlFile.async('string')
                     .then(xmlString => parser.parseStringPromise(xmlString))
                     .then(result => {
-                        let packageId, appId, version;
+                        let packageId, appId, version, serviceIds;
                         if (!isWgt) {
                             packageId = result.manifest.$.package;
                             version = result.manifest.$.version;
                             appId = result.manifest['ui-application']?.[0]?.$?.appid || packageId;
+                            serviceIds = (result.manifest['service-application'] || []).map(s => s.$ && s.$.appid).filter(Boolean);
                         } else {
                             packageId = result.widget['tizen:application'][0].$.package;
                             appId = result.widget['tizen:application'][0].$.id;
                             version = result.widget.$.version;
+                            serviceIds = (result.widget['tizen:service'] || []).map(s => s.$ && s.$.id).filter(Boolean);
                         }
                         return {
                             packageId,
                             appId,
                             version,
+                            serviceIds,
                             isWgt
                         };
                     });

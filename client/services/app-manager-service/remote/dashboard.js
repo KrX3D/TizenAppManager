@@ -26,7 +26,7 @@ var T = de ? {
   'remote.action.updateAll':'Alle aktualisieren gestartet', 'remote.action.removeToken':'GitHub-Token entfernt', 'remote.action.restore':'Sicherung wiederhergestellt', 'remote.action.launchApp':'App gestartet: ',
   'installStatus.fetching':'Paket wird geladen...', 'installStatus.resigning':'Paket wird signiert...', 'installStatus.parsing':'Paket wird geprüft...',
   'installStatus.installing':'Wird auf dem TV installiert...', 'installStatus.installed':'Installation abgeschlossen.', 'installStatus.installFailed':'Installation fehlgeschlagen: ',
-  'errors.badPackageId':'Das Paket hat eine ungültige Paket-ID in seiner config.xml und wurde nicht installiert.', 'errors.installTimeout':'Die Installation wurde nicht innerhalb von 3 Minuten fertig. Prüfe am TV, ob die App installiert wurde.',
+  'errors.badPackageId':'Das Paket hat eine ungültige Paket-ID in seiner config.xml und wurde nicht installiert.', 'errors.selfIdChanged':'Dieses Paket hat dieselbe Paket-ID wie Tizen App Manager, aber andere App- oder Dienst-IDs. Die Installation würde die App kaputt machen, deshalb wurde es nicht installiert. Deinstalliere Tizen App Manager zuerst und installiere das Paket neu.', selfUpdateConfirm:'Damit wird Tizen App Manager selbst aktualisiert. Zuerst wird eine Sicherung heruntergeladen (mit Token und Signaturschlüssel, wie unter Sicherung angehakt), dann wird installiert. Weiter?', selfUpdateCancelled:'Nicht installiert.', 'errors.installTimeout':'Die Installation wurde nicht innerhalb von 3 Minuten fertig. Prüfe am TV, ob die App installiert wurde.',
   'errors.debuggingNotEnabled':'Keine Verbindung zum SDB-Dienst. Host-PC-IP im Entwicklermodus auf 127.0.0.1 setzen, dann TV neu starten.',
   'errors.unsignedTpk':'Diese .tpk ist nicht signiert und kann nicht installiert werden. Nur unsignierte .wgt-Dateien werden automatisch signiert. Bitte eine signierte .tpk verwenden.', 'errors.signingKeyUnreadable':'Der gespeicherte Signierschlüssel ist beschädigt. Im Browser (/remote, Sicherung) eine Sicherung mit Signierschlüssel wiederherstellen. Es wurde nichts installiert.', 'errors.signingKeyNotSaved':'Der Signierschlüssel konnte nicht gespeichert werden. Prüfe den freien Speicher. Es wurde nichts installiert.', 'remote.signingKeyRestored':'Signierschlüssel wiederhergestellt', signingKey:'Signierschlüssel für unsignierte Apps', exportKey:'Signierschlüssel mitsichern', exportKeyHint:'Mit dem Signierschlüssel signiert der TV unsignierte .wgt-Dateien (unter Tizen 7). Geht er verloren, müssen damit signierte Apps vor einem Update deinstalliert werden. Die Sicherung enthält ihn lesbar, also nicht weitergeben.', badSigningKey:'Der Signierschlüssel in dieser Sicherung ist beschädigt.', signingKeyExists:'Dieser TV hat bereits einen anderen Signierschlüssel. Ersetzen? Apps, die mit dem bisherigen signiert wurden, müssen dann vor einem Update deinstalliert werden.', restoredKeepKey:'Wiederhergestellt. Der Signierschlüssel dieses TVs wurde behalten.',
   'errors.githubRateLimit':'GitHub-Limit erreicht. Ein Token hilft.', 'errors.githubRateLimitWithToken':'GitHub-Limit trotz Token erreicht.', 'errors.githubBadToken':'GitHub hat den Token abgelehnt.',
@@ -82,7 +82,7 @@ var T = de ? {
   'remote.action.updateAll':'Update all started', 'remote.action.removeToken':'GitHub token removed', 'remote.action.restore':'Backup restored', 'remote.action.launchApp':'App launched: ',
   'installStatus.fetching':'Downloading package...', 'installStatus.resigning':'Signing package...', 'installStatus.parsing':'Checking package...',
   'installStatus.installing':'Installing on TV...', 'installStatus.installed':'Installation finished.', 'installStatus.installFailed':'Installation failed: ',
-  'errors.badPackageId':'The package has an invalid package ID in its config.xml; it was not installed.', 'errors.installTimeout':'The installation did not finish within 3 minutes. Check on the TV whether the app was installed.',
+  'errors.badPackageId':'The package has an invalid package ID in its config.xml; it was not installed.', 'errors.selfIdChanged':'This package has the same package ID as Tizen App Manager but different app or service IDs. Installing it would break the app, so it was not installed. Uninstall Tizen App Manager first and install the package fresh.', selfUpdateConfirm:'This updates Tizen App Manager itself. A backup is downloaded first (with token and signing key as ticked under Backup), then it installs. Continue?', selfUpdateCancelled:'Not installed.', 'errors.installTimeout':'The installation did not finish within 3 minutes. Check on the TV whether the app was installed.',
   'errors.debuggingNotEnabled':'Cannot connect to the SDB daemon. Set Host PC IP to 127.0.0.1 in Developer Mode, then restart the TV.',
   'errors.unsignedTpk':'This .tpk is not signed and cannot be installed. Only unsigned .wgt files are signed automatically. Please use a signed .tpk.', 'errors.signingKeyUnreadable':'The saved signing key is damaged. Restore a backup that includes the signing key in the browser (/remote, Backup). Nothing was installed.', 'errors.signingKeyNotSaved':'The signing key could not be saved. Check the free storage. Nothing was installed.', 'remote.signingKeyRestored':'Signing key restored', signingKey:'Signing key for unsigned apps', exportKey:'Include the signing key', exportKeyHint:'The TV signs unsigned .wgt files with this key (below Tizen 7). If it is lost, apps signed with it must be uninstalled before an update. The backup contains it in readable form, so do not share the file.', badSigningKey:'The signing key in this backup is damaged.', signingKeyExists:'This TV already has another signing key. Replace it? Apps signed with the current one must then be uninstalled before an update.', restoredKeepKey:'Restored. This TV kept its own signing key.',
   'errors.githubRateLimit':'GitHub limit reached. A token helps.', 'errors.githubRateLimitWithToken':'GitHub limit reached even with the token.', 'errors.githubBadToken':'GitHub rejected the token.',
@@ -297,8 +297,14 @@ function poll(first) {
 
 // ---------- install ----------
 function watch(seq) { watchSeq = seq; }
-function uploadFile(file) {
+// An update of this app itself: ask, download a backup, then send again.
+function confirmSelfUpdate(res, outs, retry) {
+  if (!confirm(T.selfUpdateConfirm)) { outs.forEach(function (o) { setText(o, T.selfUpdateCancelled, ''); }); return; }
+  makeBackup(outs[0], retry);
+}
+function uploadFile(file, confirmSelf) {
   var out = el('installStatus'), ov = el('ovInstallStatus');
+  watch(-1); // a new request: its own result, not an older install's status
   if (!/\.(wgt|tpk)$/i.test(file.name)) { setText(out, T.notPackage, 'err'); setText(ov, T.notPackage, 'err'); return; }
   var bar = el('uploadProgress');
   bar.className = 'mt'; bar.value = 0;
@@ -306,9 +312,10 @@ function uploadFile(file) {
   request('POST', '/remote/api/install', file, function (status, res) {
     bar.className = 'hidden';
     if (status === 200 && res.ok) { watch(res.seq); setText(out, T['remote.sent'], ''); setText(ov, T['remote.sent'], ''); }
+    else if (status === 409 && res.code === 'selfUpdateConfirm') confirmSelfUpdate(res, [out, ov], function () { uploadFile(file, true); });
     else { setText(out, errText(res, status), 'err'); setText(ov, errText(res, status), 'err'); }
   }, {
-    headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name).slice(0, 100) },
+    headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name).slice(0, 100), 'X-Confirm-Self-Update': confirmSelf ? '1' : '0' },
     progress: function (e) { if (e.lengthComputable) bar.value = Math.round(e.loaded * 100 / e.total); }
   });
 }
@@ -321,8 +328,10 @@ function setupDrop(zone) {
 setupDrop(el('drop')); setupDrop(el('ovDrop'));
 el('file').onchange = function () { if (this.files[0]) uploadFile(this.files[0]); this.value = ''; };
 
-el('urlInstall').onclick = function () {
+el('urlInstall').onclick = function () { installUrl(false); };
+function installUrl(confirmSelf) {
   var url = el('urlInput').value.trim(), out = el('installStatus');
+  watch(-1);
   var gh = /^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/releases(?:\/tag\/([^\/?#]+))?)?\/?(?:[?#].*)?$/i.exec(url);
   if (gh && !/\.(wgt|tpk)$/i.test(url)) {
     ui('installRepo', { repo: gh[1] + '/' + gh[2], tag: gh[3] ? decodeURIComponent(gh[3]) : '' }, function (err) {
@@ -334,11 +343,12 @@ el('urlInstall').onclick = function () {
   }
   if (!/^https?:\/\//i.test(url)) return setText(out, T.badUrl, 'err');
   setText(out, tx('installStatus.fetching'), '');
-  postJson('/remote/api/install-url', { url: url }, function (status, res) {
+  postJson('/remote/api/install-url', { url: url, confirmSelf: confirmSelf }, function (status, res) {
     if (status === 200 && res.ok) { watch(res.seq); setText(out, T['remote.sent'], ''); }
+    else if (status === 409 && res.code === 'selfUpdateConfirm') confirmSelfUpdate(res, [out], function () { installUrl(true); });
     else setText(out, res.code === 'downloadFailed' ? T['remote.downloadFailed'] + res.error : errText(res, status), 'err');
   });
-};
+}
 
 // ---------- repos ----------
 var sources = null, versions = {}, versionsLoaded = false;
@@ -514,7 +524,7 @@ var RULES = [
   [/gaminghub|music-flex|weather|reminder|contentsbrowser/i, 'catExtras', 'low'],
   [/netflix|youtube|amazon|primevideo|disney|spotify|appletv|dazn|joyn|rakuten|deezer|twitch|plex|zattoo|waipu/i, 'catPreApp', 'low']
 ];
-var OWN_PACKAGES = ['xvvl3S1bTI','xvvl3S1bTU','krx3dTtSt1','krx3dYtV01'];
+var OWN_PACKAGES = ['krx3dTAM01','xvvl3S1bTI','xvvl3S1bTU','krx3dTtSt1','krx3dYtV01'];
 var SYSTEM_ID = /^(com\.samsung|org\.tizen|com\.tizen|org\.volt|samsung\.|com\.samsungtv)/i;
 var apps = [], appSource = '', selected = {}, appChip = 'all', appResults = {}, appsLoading = false, uninstalling = false;
 function classify(a) {
@@ -529,7 +539,7 @@ function classify(a) {
 }
 function uninstallId(a) { return a.packageId || a.appId; }
 // The installer (and its service) cannot remove itself.
-function isLocked(a) { return a.packageId === 'xvvl3S1bTI' || String(a.appId).indexOf('xvvl3S1bTI.') === 0; }
+function isLocked(a) { return a.packageId === 'krx3dTAM01' || String(a.appId).indexOf('krx3dTAM01.') === 0; }
 function parseApplist(text) {
   var out = [], seen = {};
   String(text).split('\n').forEach(function (line) {
@@ -736,18 +746,21 @@ function download(name, text, type) {
 function saveBackup(d) {
   download('tizen-app-manager-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(d, null, 2), 'application/json');
 }
-el('bkExport').onclick = function () {
-  var out = el('bkStatus'), withKey = lastState && lastState.tv && lastState.tv.hasSigningKey && el('bkKey').checked;
+// Uses the Backup page's checkboxes; done() runs only after a saved file.
+function makeBackup(out, done) {
+  var withKey = lastState && lastState.tv && lastState.tv.hasSigningKey && el('bkKey').checked;
   ui('backup', el('bkToken').checked ? 'withToken' : '', function (err, d) {
     if (err) return setText(out, err, 'err');
-    if (!withKey) return saveBackup(d);
+    if (!withKey) { saveBackup(d); if (done) done(); return; }
     postJson('/remote/api/signing-key/export', {}, function (status, res) {
       if (status !== 200 || !res.ok) return setText(out, errText(res, status), 'err');
       if (res.signingKey) d.signingKey = res.signingKey;
       saveBackup(d);
+      if (done) done();
     });
   });
-};
+}
+el('bkExport').onclick = function () { makeBackup(el('bkStatus')); };
 // Asks before another key on this TV is replaced.
 function restoreSigningKey(key, replace, out) {
   postJson('/remote/api/signing-key/restore', { signingKey: key, replace: replace }, function (status, res) {

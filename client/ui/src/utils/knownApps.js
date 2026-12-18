@@ -8,20 +8,20 @@
  * appName:  the Tizen app name (after the dot)
  */
 export const KNOWN_APPS = [
-    { key: 'APP_MANAGER',         repoName: 'tizenappmanager',    pkgId: 'xvvl3S1bTI', appName: 'TizenAppManager' },
+    { key: 'APP_MANAGER',         repoName: 'tizenappmanager',    pkgId: 'krx3dTAM01', appName: 'TizenAppManager' },
     { key: 'TIZENTUBE',           repoName: 'tizentube',          pkgId: 'krx3dTtSt1', appName: 'TizenTubeStandalone' },
     // App ID of the USB bootstrap app made by the wgt-to-usb tool (fixed by that tool).
     { key: 'USB_BOOTSTRAP',       repoName: null,                 pkgId: 'xvvl3S1bTU', appName: 'TizenBrewStandalone' },
     { key: 'TIZENYOUTUBE',        repoName: null,                 pkgId: 'krx3dYtV01', appName: 'TizenYouTube' },
 ];
 
-// Full app IDs:  PKG.APP_MANAGER  → 'xvvl3S1bTI.TizenAppManager'
+// Full app IDs:  PKG.APP_MANAGER  → 'krx3dTAM01.TizenAppManager'
 export const PKG = KNOWN_APPS.reduce(function(acc, a) {
     acc[a.key] = a.pkgId + '.' + a.appName;
     return acc;
 }, {});
 
-// Package-only IDs:  PKG_ID.APP_MANAGER  → 'xvvl3S1bTI'
+// Package-only IDs:  PKG_ID.APP_MANAGER  → 'krx3dTAM01'
 export const PKG_ID = KNOWN_APPS.reduce(function(acc, a) {
     acc[a.key] = a.pkgId;
     return acc;

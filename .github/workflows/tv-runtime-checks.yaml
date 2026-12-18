@@ -28,6 +28,24 @@ jobs:
       - name: Check TV rules
         run: NODE_PATH="$RUNNER_TEMP/tv-checks/node_modules" node .github/scripts/check-tv-rules.js
 
+  # Package/app/service IDs may only change with a new major version; a
+  # changed app ID in the same package breaks the installed app on the TV.
+  app-identity:
+    name: App identity unchanged
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Check app identity
+        run: node .github/scripts/check-identity.js
+
   service-node4:
     name: Service bundle parses on Node 4.4.3
     runs-on: ubuntu-latest

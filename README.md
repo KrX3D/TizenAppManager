@@ -25,11 +25,16 @@ Useful on Termux or if you don't want a prebuilt binary:
 
 ## Upgrading from 1.x
 
-Version 2.0.0 is the first under the new name. The package (`xvvl3S1bTI`) is the same, so it installs over 1.x like any other update; the app ID changes from `xvvl3S1bTI.TizenBrewStandalone` to `xvvl3S1bTI.TizenAppManager`.
+Version 2.0.0 is the first under the new name and a **new app**: package `krx3dTAM01`, app ID `krx3dTAM01.TizenAppManager`, service `krx3dTAM01.AppManagerService` (1.x: `xvvl3S1bTI`). It does not install over 1.x but next to it, so the TV never ends up with a half-replaced app.
 
-- On first start the app moves its saved repos, lists, locks and GitHub token to the new storage names, and points entries for the old repo name at `KrX3D/TizenAppManager`. The service does the same for the saved Samsung certificate and the signing key.
-- To be safe, make a backup first: `/remote` > Backup > Download.
-- If the app does not start again by itself after the update, start it from the app list once.
+1. In 1.x, open `/remote` > Backup and download a backup (with the signing key).
+2. Uninstall the old installer (1.x) on the TV. Both use port 8091, so only one can run.
+3. Install 2.0.0, from the PC with Desktop or from a USB stick.
+4. Open `/remote` on the TV again and restore the backup. Old 1.x backups are accepted.
+
+The saved Samsung certificate and the signing key are files in `~/share`; 2.0.0 picks up the 1.x files on its first start if they are still there. Restore the backup anyway: it is the only way to get the saved repos, lists, locks and the GitHub token back, because each app has its own storage.
+
+From 2.0.0 on the IDs stay fixed. CI checks that they only change with a new major version (`.github/scripts/check-identity.js`), and the app refuses to install a package with its own package ID but other app or service IDs (`errors.selfIdChanged`). Before the dashboard installs an update of the app itself, it asks and downloads a backup first.
 
 ## Unsigned packages (below Tizen 7)
 
@@ -104,7 +109,7 @@ curl -s -X POST http://<tv-ip>:8091/remote/api/shell \
 
 ## Restart after a self-update (experimental)
 
-Installing the installer over itself closes the app on the TV. Just before that install, the service sends the TV app a `SelfUpdate` event (WebSocket event 12), and the app sets `tizen.alarm` relaunch alarms 7, 12, 20, 40 and 70 s later for the app ID inside the new package, falling back to its own ID (`client/ui/src/utils/selfRelaunch.js`). The next start removes the leftover alarms. This applies to every install of the installer's own package on the TV: Saved Repos, dashboard upload or link, and USB.
+Installing the installer over itself closes the app on the TV. Just before that install, the service sends the TV app a `SelfUpdate` event (WebSocket event 12), and the app sets `tizen.alarm` relaunch alarms 7, 12, 20, 40 and 70 s later for its own app ID (`client/ui/src/utils/selfRelaunch.js`). The next start removes the leftover alarms. This applies to every install of the installer's own package on the TV: Saved Repos, dashboard upload or link, and USB.
 
 Whether the alarms survive an update of the same package depends on the firmware. If the app does not come back, start it by hand.
 

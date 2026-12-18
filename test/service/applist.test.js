@@ -20,7 +20,7 @@ const APPLIST = [
     '\tUser\'s Application ',
     '\t Name \t AppID ',
     '\t=================================================',
-    '\t\'Tizen App Manager\'\t \'xvvl3S1bTI.TizenAppManager\'',
+    '\t\'Tizen App Manager\'\t \'krx3dTAM01.TizenAppManager\'',
     '\t\'TizenTube\'\t \'A2ZSVGVXAj.TizenTube\'',
     '\t\'\'\t \'org.example.noname\'',
     '\t\'TizenTube\'\t \'A2ZSVGVXAj.TizenTube\'',
@@ -31,7 +31,7 @@ const APPLIST = [
 describe('parseApplist (remote page)', () => {
     it('reads name and app ID, skips headers and duplicates', () => {
         assert.deepEqual(parseApplist(APPLIST), [
-            { appId: 'xvvl3S1bTI.TizenAppManager', packageId: '', name: 'Tizen App Manager', version: '', show: true },
+            { appId: 'krx3dTAM01.TizenAppManager', packageId: '', name: 'Tizen App Manager', version: '', show: true },
             { appId: 'A2ZSVGVXAj.TizenTube', packageId: '', name: 'TizenTube', version: '', show: true },
             { appId: 'org.example.noname', packageId: '', name: 'org.example.noname', version: '', show: true }
         ]);

@@ -161,7 +161,7 @@ function startService(context) {
   const testWS = new WebSocket('ws://localhost:8091');
   testWS.onerror = () => {
     const pkgId = tizen.application.getCurrentApplication().appInfo.packageId;
-    const serviceId = pkgId + '.InstallerService';
+    const serviceId = pkgId + '.AppManagerService';
     tizen.application.launchAppControl(
       new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/service'),
       serviceId,

@@ -40,6 +40,7 @@ describe('parsePackage', () => {
             packageId: 'A2ZSVGVXAj',
             appId: 'A2ZSVGVXAj.TizenTube',
             version: '1.6.2',
+            serviceIds: ['A2ZSVGVXAj.Service'],
             isWgt: true
         });
     });
@@ -50,6 +51,7 @@ describe('parsePackage', () => {
             packageId: 'org.example.native',
             appId: 'org.example.native.ui',
             version: '2.0.1',
+            serviceIds: [],
             isWgt: false
         });
     });

@@ -12,6 +12,7 @@
         "githubRateLimitWithToken": "GitHub-Limit trotz deines Tokens erreicht. Versuche es nach {{time}} erneut.",
         "githubBadToken": "GitHub hat den gespeicherten Token abgelehnt (abgelaufen, widerrufen oder falsch). Ersetze oder entferne ihn auf dem Startbildschirm (GitHub-Token).",
         "badPackageId": "Das Paket hat eine ungültige Paket-ID in seiner config.xml und wurde nicht installiert.",
+        "selfIdChanged": "Dieses Paket hat dieselbe Paket-ID wie Tizen App Manager, aber andere App- oder Dienst-IDs. Die Installation würde die App kaputt machen, deshalb wurde es nicht installiert. Deinstalliere Tizen App Manager zuerst und installiere das Paket neu.",
         "installTimeout": "Die Installation wurde nicht innerhalb von 3 Minuten fertig. Prüfe am TV, ob die App installiert wurde."
     },
     "remote": {
