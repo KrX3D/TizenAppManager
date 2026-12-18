@@ -10,7 +10,7 @@ export default function InstallFromUSB() {
     const loc = useLocation();
 
     useEffect(() => {
-        setFocus('sn:focusable-item-1');
+        setFocus('nav-tab-apps');
     }, [state.sharedData.directory]);
 
     // Guard: only send NavigateDirectory once the client is actually connected.
@@ -24,7 +24,7 @@ export default function InstallFromUSB() {
             payload: '/media'
         });
 
-        setFocus('sn:focusable-item-1');
+        setFocus('nav-tab-apps');
     }, [state.client]); // re-runs when client goes from null → connected
 
     return (
@@ -55,7 +55,7 @@ export default function InstallFromUSB() {
                                                 url: file.path
                                             }
                                         });
-                                        setFocus('sn:focusable-item-1');
+                                        setFocus('nav-tab-apps');
                                         loc.route('/ui/dist/index.html');
                                     }
                                 }}

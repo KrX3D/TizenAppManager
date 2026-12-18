@@ -10,7 +10,6 @@ import InstallFromUSB from './pages/InstallFromUSB.jsx';
 import SavedRepos from './pages/SavedRepos.jsx';
 import AddRepoList from './pages/AddRepoList.jsx';
 import InstallQueueOverlay from './components/InstallQueueOverlay.jsx';
-import About from './pages/About.jsx';
 import GitHubToken from './pages/GitHubToken.jsx';
 import RemoteAccess from './pages/RemoteAccess.jsx';
 import './components/i18n.js';
@@ -100,7 +99,6 @@ export default function App() {
             <Route component={InstallFromUSB}    path="/ui/dist/index.html/install-from-usb" />
             <Route component={SavedRepos}        path="/ui/dist/index.html/saved-repos" />
             <Route component={AddRepoList}       path="/ui/dist/index.html/add-repo-list" />
-            <Route component={About}             path="/ui/dist/index.html/about" />
             <Route component={GitHubToken}       path="/ui/dist/index.html/github-token" />
             <Route component={RemoteAccess}      path="/ui/dist/index.html/remote-access" />
           </Router>

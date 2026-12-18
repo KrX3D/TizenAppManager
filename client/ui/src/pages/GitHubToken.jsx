@@ -28,6 +28,14 @@ function FocusButton({ focusKey, onPress, className, children }) {
     );
 }
 
+function readDeviceInfo() {
+    const info = { app: '-', tizen: '-', model: '-' };
+    try { info.app = tizen.application.getCurrentApplication().appInfo.version; } catch (e) {}
+    try { info.tizen = tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version'); } catch (e) {}
+    try { info.model = tizen.systeminfo.getCapability('http://tizen.org/system/model_name'); } catch (e) {}
+    return info;
+}
+
 export default function GitHubToken() {
     const { state } = useContext(GlobalStateContext);
     const { t } = useTranslation();
@@ -37,6 +45,7 @@ export default function GitHubToken() {
     const inputRef = useRef(null);
     const confirmedRef = useRef(false);
     const urls = state.sharedData.githubTokenUrls || [];
+    const info = readDeviceInfo();
 
     // Ask the service for the TV's address for the QR code.
     useEffect(() => {
@@ -81,7 +90,7 @@ export default function GitHubToken() {
                 {token ? t('githubToken.saved', { token: maskToken(token) }) : t('githubToken.none')}
             </p>
 
-            <div className="flex flex-wrap justify-center gap-8 w-full max-w-5xl">
+            <div className="flex flex-wrap justify-center gap-8 w-full max-w-7xl">
                 <div className="flex flex-col items-center bg-gray-900 rounded-3xl p-6 max-w-md">
                     <h2 className="text-lg font-semibold text-slate-200 mb-3">{t('githubToken.phoneTitle')}</h2>
                     {urls.length > 0 ? (
@@ -134,6 +143,12 @@ export default function GitHubToken() {
                     {message && (
                         <p className={`mt-3 text-sm ${message.error ? 'text-red-400' : 'text-emerald-400'}`}>{message.text}</p>
                     )}
+                </div>
+                <div className="flex flex-col bg-gray-900 rounded-3xl p-6 max-w-md min-w-[16vw]">
+                    <h2 className="text-lg font-semibold text-slate-200 mb-3">{t('settings.info')}</h2>
+                    <p className="text-slate-300 text-sm leading-7">{t('settings.appVersion')}: {info.app}</p>
+                    <p className="text-slate-300 text-sm leading-7">{t('settings.tizenVersion')}: {info.tizen}</p>
+                    <p className="text-slate-300 text-sm leading-7">{t('settings.tvModel')}: {info.model}</p>
                 </div>
             </div>
         </div>

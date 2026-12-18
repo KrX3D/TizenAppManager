@@ -149,6 +149,14 @@
         "upToDate": "Up to date",
         "checking": "Checking latest version...",
         "ghDesc": "Any owner/repo with releases",
+        "cached": "cached",
+        "cachedStale": "cached, online check failed",
         "usbDesc": ".wgt and .tpk files from a USB stick"
+    },
+    "settings": {
+        "info": "Info",
+        "appVersion": "App version",
+        "tizenVersion": "Tizen version",
+        "tvModel": "TV model"
     }
 }

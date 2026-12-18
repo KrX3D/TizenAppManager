@@ -34,7 +34,7 @@ export default function AddRepoList() {
         dispatch({ type: 'ADD_REPO_LIST', payload: value });
         // Saved Repos syncs the lists when it opens, which loads the new one.
         loc.route('/ui/dist/index.html/saved-repos');
-        setFocus('sn:focusable-item-1');
+        setFocus('nav-tab-apps');
     }
 
     return (

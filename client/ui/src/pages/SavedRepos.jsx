@@ -345,7 +345,7 @@ export default function SavedRepos() {
     function selectRepo(repo) {
         dispatch({ type: 'SET_ACTIVE_REPO', payload: repo });
         loc.route('/ui/dist/index.html');
-        setFocus('sn:focusable-item-1');
+        setFocus('nav-tab-apps');
     }
 
     function closePicker() {
@@ -361,7 +361,7 @@ export default function SavedRepos() {
         dispatch({ type: 'SET_ACTIVE_REPO', payload: repo });
         state.client.send({ type: Events.InstallPackage, payload: tag ? { url: repo, tag } : { url: repo } });
         loc.route('/ui/dist/index.html');
-        setFocus('sn:focusable-item-1');
+        setFocus('nav-tab-apps');
     }
 
     function removeRepo(repo) {
