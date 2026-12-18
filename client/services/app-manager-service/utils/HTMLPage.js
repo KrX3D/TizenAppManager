@@ -1,49 +1,85 @@
-const accessInfoServerHtmlPage = `
+// Page a phone or PC opens (port 4794) to paste the Samsung account access
+// info while a Tizen 7+ TV creates its certificate. English and German.
+const { LOGO_SVG, PAGE_CSS } = require('./pageStyle.js');
+
+const accessInfoServerHtmlPage = `<!DOCTYPE html>
 <html>
 <head>
-    <title>Access Info</title>
+    <meta charset="utf-8">
+    <title>Samsung certificate - Tizen App Manager</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>${PAGE_CSS}</style>
 </head>
-<body style="background-color: #1e68c9ff; font-family: Arial, sans-serif; color: white;">
-    <h1>Access Information</h1>
-    <input type="text" placeholder="Enter your access information here" style="width: 100%; padding: 12px 20px; margin: 8px 0; border: none; border-radius: 4px;">
-    <button style="background-color: #4CAF50; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer;">Submit</button>
-    <p>This may take 30-60 seconds.</p>
-    <script>
-        document.querySelector('button').addEventListener('click', async () => {
-            const input = document.querySelector('input').value;
-            if (input) {
-                let json;
-                try {
-                    json = JSON.parse(input);
-                } catch (e) {
-                    alert('Invalid JSON format.');
-                    return;
-                }
-                try {
-                    const req = await fetch('/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded'
-                        },
-                        body: \`code=\${encodeURIComponent(JSON.stringify(json))}\`,
-                        signal: AbortSignal.timeout(60000)
-                    });
+<body>
+<div class="card">
+    ${LOGO_SVG}
+    <h1 data-t="title"></h1>
+    <p class="muted" data-t="intro"></p>
+    <textarea rows="5" autocomplete="off" spellcheck="false"></textarea>
+    <button data-t="submit"></button>
+    <p class="muted" data-t="wait"></p>
+</div>
+<script>
+    var de = /^de/i.test(navigator.language || '');
+    var T = de ? {
+        title: 'Samsung-Zertifikat',
+        intro: 'Füge hier die Zugangsdaten (JSON) aus der Samsung-Anmeldung ein. Damit erstellt der TV sein Zertifikat.',
+        submit: 'Senden',
+        wait: 'Das kann 30 bis 60 Sekunden dauern.',
+        badJson: 'Das ist kein gültiges JSON.',
+        empty: 'Bitte die Zugangsdaten einfügen.',
+        done: 'Zugangsdaten gesendet.',
+        failed: 'Senden fehlgeschlagen.',
+        error: 'Fehler: '
+    } : {
+        title: 'Samsung certificate',
+        intro: 'Paste the access info (JSON) from the Samsung sign-in here. The TV uses it to create its certificate.',
+        submit: 'Submit',
+        wait: 'This may take 30-60 seconds.',
+        badJson: 'Invalid JSON format.',
+        empty: 'Please enter your access information.',
+        done: 'Access information submitted successfully.',
+        failed: 'Failed to submit access information.',
+        error: 'An error occurred: '
+    };
+    document.documentElement.lang = de ? 'de' : 'en';
+    var nodes = document.querySelectorAll('[data-t]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = T[nodes[i].getAttribute('data-t')];
 
-                    if (req.ok) {
-                        alert('Access information submitted successfully.');
-                    } else {
-                        const res = await req.json();
-                        alert('Failed to submit access information.\\n' + res.error);
-                    }
-                } catch (e) {
-                    alert(\`An error occurred: \${e.message}\`);
-                }
-            } else {
-                alert('Please enter your access information.');
+    document.querySelector('button').addEventListener('click', async () => {
+        const input = document.querySelector('textarea').value.trim();
+        if (input) {
+            let json;
+            try {
+                json = JSON.parse(input);
+            } catch (e) {
+                alert(T.badJson);
+                return;
             }
-        });
-    </script>
+            try {
+                const req = await fetch('/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: \`code=\${encodeURIComponent(JSON.stringify(json))}\`,
+                    signal: AbortSignal.timeout(60000)
+                });
+
+                if (req.ok) {
+                    alert(T.done);
+                } else {
+                    const res = await req.json();
+                    alert(T.failed + '\\n' + res.error);
+                }
+            } catch (e) {
+                alert(T.error + e.message);
+            }
+        } else {
+            alert(T.empty);
+        }
+    });
+</script>
 </body>
 </html>
 `;

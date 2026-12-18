@@ -7,9 +7,10 @@ var de = /^de/i.test(navigator.language || '');
 var T = de ? {
   pinTitle:'PIN eingeben', pinHint:'Die 6-stellige PIN steht auf dem TV unter "Browser-Zugriff".', pinSave:'Weiter',
   pin:'Falsche PIN. Bitte die PIN vom TV prüfen.', pinLocked:'Zu viele falsche PINs. Bitte eine Minute warten.',
+  labsOn:'Labs an: TV-Apps und Konsole sind jetzt im Menü.', labsOff:'Labs aus: TV-Apps und Konsole sind ausgeblendet.',
   navOverview:'Übersicht', navInstall:'Installieren', navRepos:'Repos', navLists:'Repo-Listen', navApps:'TV-Apps', navTv:'TV & Dienst', navToken:'GitHub-Token', navBackup:'Sicherung', navLog:'Protokoll', navConsole:'Konsole', consoleRun:'Ausführen', consoleClear:'Leeren', consoleHint:'Schickt einen Befehl an den sdb-Dienst des TVs und zeigt die Antwort. Der TV erlaubt meist nur Befehle der Form "0 <befehl>", z. B. 0 applist. Pfeil hoch/runter blättert durch frühere Befehle.', 'remote.shell':'Konsole: ', badCommand:'Ungültiger Befehl (eine Zeile, max. 1000 Zeichen).', noOutputShort:'(keine Ausgabe)',
-  tvOpen:'Installer auf dem TV geöffnet', tvClosed:'Installer auf dem TV nicht geöffnet', tvOffline:'TV nicht erreichbar',
-  statInstaller:'Installer auf dem TV', statUpdates:'Updates verfügbar', statToken:'GitHub-Token', statRate:'GitHub-Limit',
+  tvOpen:'App Manager auf dem TV geöffnet', tvClosed:'App Manager auf dem TV nicht geöffnet', tvOffline:'TV nicht erreichbar',
+  statInstaller:'App Manager auf dem TV', statUpdates:'Updates verfügbar', statToken:'GitHub-Token', statRate:'GitHub-Limit',
   open:'Geöffnet', closed:'Nicht geöffnet', saved:'Gespeichert', none:'Keiner', resetAt:'zurückgesetzt um ',
   reposTitle:'Gespeicherte Repos', manageRepos:'Repos verwalten →', lastActivity:'Letzte Aktivität', noActivity:'Noch nichts passiert.',
   installFile:'Datei installieren', installHint:'Eine .wgt- oder .tpk-Datei hierher ziehen oder klicken. Sie wird an den TV gesendet und dort installiert.',
@@ -49,8 +50,8 @@ var T = de ? {
   loadingApps:'Apps werden geladen...', appsFromSdb:'Liste kommt aus "0 applist" (ohne Typ- und Versionsinfos).',
   confirmUninstall:'Diese Apps deinstallieren? Das lässt sich nicht rückgängig machen:\n\n', uninstalling:'Deinstalliere ', done:'Fertig: ',
   okCount:' entfernt, ', failCount:' fehlgeschlagen', noTizen:'Die TV-App kann hier keine Apps auflisten.',
-  tvInfo:'TV', serviceTitle:'Installer-Dienst', model:'Modell', modelCode:'Modellcode', firmware:'Firmware', platform:'Tizen-Version', ip:'IP-Adresse',
-  screen:'Bildschirm', storage:'Speicher frei', installerVersion:'Installer-Version', devMode:'Entwicklermodus (Host-PC-IP 127.0.0.1)', certificate:'Samsung-Zertifikat',
+  tvInfo:'TV', serviceTitle:'App-Manager-Dienst', model:'Modell', modelCode:'Modellcode', firmware:'Firmware', platform:'Tizen-Version', ip:'IP-Adresse',
+  screen:'Bildschirm', storage:'Speicher frei', installerVersion:'App-Manager-Version', devMode:'Entwicklermodus (Host-PC-IP 127.0.0.1)', certificate:'Samsung-Zertifikat',
   tizen7:'Neu signieren nötig (Tizen 7+)', node:'Node.js im Dienst', yes:'ja', no:'nein', unknown:'unbekannt', present:'vorhanden', missing:'fehlt',
   certHint:'Bei "Check certificate error" das gespeicherte Samsung-Zertifikat löschen; beim nächsten Installieren wird ein neues erstellt. Der Signierschlüssel für unsignierte Apps bleibt erhalten.', certDelete:'Zertifikat löschen', certDeleted:'Zertifikat gelöscht.',
   tokenHint:'Erhöht das GitHub-Limit von 60 auf 5000 Anfragen pro Stunde. Nur Lesezugriff auf öffentliche Repos nötig. Der Token bleibt auf dem TV.',
@@ -62,9 +63,10 @@ var T = de ? {
 } : {
   pinTitle:'Enter PIN', pinHint:'The 6-digit PIN is shown on the TV under "Browser access".', pinSave:'Continue',
   pin:'Wrong PIN. Check the PIN shown on the TV.', pinLocked:'Too many wrong PINs. Wait a minute.',
+  labsOn:'Labs on: TV Apps and Console are now in the menu.', labsOff:'Labs off: TV Apps and Console are hidden.',
   navOverview:'Overview', navInstall:'Install', navRepos:'Repos', navLists:'Repo lists', navApps:'TV apps', navTv:'TV & service', navToken:'GitHub token', navBackup:'Backup', navLog:'Log', navConsole:'Console', consoleRun:'Run', consoleClear:'Clear', consoleHint:'Sends one command to the TV\'s sdb service and shows the answer. The TV usually only allows commands of the form "0 <command>", e.g. 0 applist. Arrow up/down goes through earlier commands.', 'remote.shell':'Console: ', badCommand:'Invalid command (one line, max. 1000 characters).', noOutputShort:'(no output)',
-  tvOpen:'Installer open on the TV', tvClosed:'Installer not open on the TV', tvOffline:'Cannot reach the TV',
-  statInstaller:'Installer on TV', statUpdates:'Updates available', statToken:'GitHub token', statRate:'GitHub limit',
+  tvOpen:'App Manager open on the TV', tvClosed:'App Manager not open on the TV', tvOffline:'Cannot reach the TV',
+  statInstaller:'App Manager on TV', statUpdates:'Updates available', statToken:'GitHub token', statRate:'GitHub limit',
   open:'Open', closed:'Not open', saved:'Saved', none:'None', resetAt:'resets at ',
   reposTitle:'Saved repos', manageRepos:'Manage repos →', lastActivity:'Last activity', noActivity:'Nothing happened yet.',
   installFile:'Install a file', installHint:'Drop a .wgt or .tpk file here or click. It is sent to the TV and installed there.',
@@ -104,8 +106,8 @@ var T = de ? {
   loadingApps:'Loading apps...', appsFromSdb:'List comes from "0 applist" (no type or version info).',
   confirmUninstall:'Uninstall these apps? This cannot be undone:\n\n', uninstalling:'Uninstalling ', done:'Done: ',
   okCount:' removed, ', failCount:' failed', noTizen:'The TV app cannot list apps here.',
-  tvInfo:'TV', serviceTitle:'Installer service', model:'Model', modelCode:'Model code', firmware:'Firmware', platform:'Tizen version', ip:'IP address',
-  screen:'Screen', storage:'Free storage', installerVersion:'Installer version', devMode:'Developer mode (Host PC IP 127.0.0.1)', certificate:'Samsung certificate',
+  tvInfo:'TV', serviceTitle:'App Manager service', model:'Model', modelCode:'Model code', firmware:'Firmware', platform:'Tizen version', ip:'IP address',
+  screen:'Screen', storage:'Free storage', installerVersion:'App Manager version', devMode:'Developer mode (Host PC IP 127.0.0.1)', certificate:'Samsung certificate',
   tizen7:'Re-signing needed (Tizen 7+)', node:'Node.js in the service', yes:'yes', no:'no', unknown:'unknown', present:'present', missing:'missing',
   certHint:'On "Check certificate error", delete the saved Samsung certificate; a new one is created on the next install. The signing key for unsigned apps is kept.', certDelete:'Delete certificate', certDeleted:'Certificate deleted.',
   tokenHint:'Raises the GitHub limit from 60 to 5000 requests per hour. Only read access to public repos is needed. The token stays on the TV.',
@@ -130,7 +132,7 @@ for (var i = 0; i < nodes.length; i++) nodes[i].textContent = tx(nodes[i].getAtt
 el('appFilter').placeholder = T.filter;
 
 var pinMatch = /[?&]pin=([0-9]+)/.exec(location.search);
-var pin = pinMatch ? pinMatch[1] : (sessionStorage.getItem('tbiPin') || '');
+var pin = pinMatch ? pinMatch[1] : (sessionStorage.getItem('tam.pin') || '');
 var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
 function errText(res, status) {
@@ -185,7 +187,7 @@ function showPin(msg) {
 }
 var started = false;
 function unlocked() {
-  sessionStorage.setItem('tbiPin', pin);
+  sessionStorage.setItem('tam.pin', pin);
   el('pinView').className = 'pinwrap hidden';
   el('appView').className = 'app';
   if (!started) { started = true; route(); }
@@ -196,14 +198,47 @@ el('pinInput').onkeydown = function (e) { if (e.keyCode === 13) el('pinSave').on
 // ---------- navigation ----------
 var views = ['overview','install','repos','lists','apps','tv','token','backup','console','log'];
 var loaders = {};
+// TV Apps and Console are experimental ("Labs"). They stay hidden until the
+// logo is clicked LABS_CLICKS times within LABS_WINDOW_MS; doing it again hides
+// them. Remembered per browser. Only the menu is hidden: the API still works
+// for anyone with the PIN.
+var LABS_VIEWS = ['apps', 'console'];
+var LABS_KEY = 'tam.labs';
+var LABS_CLICKS = 7;
+var LABS_WINDOW_MS = 3000;
+function labsOn() { try { return localStorage.getItem(LABS_KEY) === '1'; } catch (e) { return false; } }
+function setLabs(on) { try { if (on) localStorage.setItem(LABS_KEY, '1'); else localStorage.removeItem(LABS_KEY); } catch (e) {} }
+function isHiddenView(v) { return !labsOn() && LABS_VIEWS.indexOf(v) >= 0; }
 function route() {
   var v = (location.hash || '#overview').slice(1);
-  if (views.indexOf(v) < 0) v = 'overview';
+  if (views.indexOf(v) < 0 || isHiddenView(v)) v = 'overview';
   for (var i = 0; i < views.length; i++) el('v-' + views[i]).className = views[i] === v ? '' : 'hidden';
   var links = el('nav').getElementsByTagName('a');
-  for (var j = 0; j < links.length; j++) links[j].className = links[j].getAttribute('data-view') === v ? 'on' : '';
+  for (var j = 0; j < links.length; j++) {
+    var lv = links[j].getAttribute('data-view');
+    links[j].className = isHiddenView(lv) ? 'hidden' : (lv === v ? 'on' : '');
+  }
   if (loaders[v]) loaders[v]();
 }
+function note(text) {
+  var n = make('div', 'note', text);
+  document.body.appendChild(n);
+  setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 2500);
+}
+(function () {
+  var clicks = [];
+  var logos = document.querySelectorAll('.logo');
+  for (var i = 0; i < logos.length; i++) logos[i].onclick = function () {
+    var now = new Date().getTime();
+    clicks.push(now);
+    clicks = clicks.filter(function (t) { return now - t < LABS_WINDOW_MS; });
+    if (clicks.length < LABS_CLICKS) return;
+    clicks = [];
+    setLabs(!labsOn());
+    note(labsOn() ? T.labsOn : T.labsOff);
+    route();
+  };
+})();
 window.onhashchange = route;
 (function () {
   var links = document.querySelectorAll('[data-view],[data-go]');

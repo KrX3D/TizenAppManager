@@ -1,26 +1,18 @@
 // Page a phone or PC opens (via the QR code in the installer) to hand over a
 // GitHub token. English and German, picked from the browser language.
+const { LOGO_SVG, PAGE_CSS } = require('./pageStyle.js');
+
 const gitHubTokenHtmlPage = `<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
     <title>GitHub token - Tizen App Manager</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-        body { background: #1e293b; color: #e2e8f0; font-family: Arial, sans-serif; margin: 0; padding: 20px; }
-        .card { max-width: 520px; margin: 0 auto; background: #0f172a; border-radius: 16px; padding: 20px; }
-        h1 { font-size: 22px; color: #a78bfa; margin-top: 0; }
-        p, li { line-height: 1.5; color: #cbd5e1; }
-        a.button, button { display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 14px; margin: 12px 0; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; text-decoration: none; }
-        a.button { background: #334155; color: #fff; }
-        button { background: #7c3aed; color: #fff; }
-        input { width: 100%; box-sizing: border-box; padding: 14px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 16px; }
-        #status { min-height: 1.5em; font-weight: bold; }
-        .ok { color: #34d399; } .err { color: #f87171; }
-    </style>
+    <style>${PAGE_CSS}    </style>
 </head>
 <body>
 <div class="card">
+    ${LOGO_SVG}
     <h1 data-t="title"></h1>
     <p data-t="intro"></p>
     <ol>
