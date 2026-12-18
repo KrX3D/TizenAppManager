@@ -239,6 +239,8 @@ jobs:
           path: client/release/TizenAppManager.wgt
 
       - name: Release build results
+        # A pull request build must never touch a published release.
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
@@ -250,12 +252,14 @@ jobs:
           files: |
             client/release/*
 
-      - name: Build Installer Desktop
+      - name: Build Desktop
         working-directory: client
         run: |
           pkg -C GZip . --no-bytecode --public
 
-      - name: Release Installer Desktop
+      - name: Release Desktop
+        # A pull request build must never touch a published release.
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
