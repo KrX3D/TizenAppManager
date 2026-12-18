@@ -1,10 +1,10 @@
 {
-    "name": "TizenBrewInstaller",
-    "bin": "services/tizenbrew-installer-service/dist/index.js",
+    "name": "TizenAppManager",
+    "bin": "services/app-manager-service/dist/index.js",
     "pkg": {
         "assets": [
             "ui/dist/**",
-            "services/tizenbrew-installer-service/dist/**"
+            "services/app-manager-service/dist/**"
         ],
         "targets": [
             "node22-linux-x64",

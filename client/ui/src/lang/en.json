@@ -12,6 +12,7 @@
         "githubRateLimitWithToken": "GitHub limit reached even with your token. Try again after {{time}}.",
         "githubBadToken": "GitHub rejected the saved token (expired, revoked or mistyped). Replace or remove it on the home screen (GitHub token).",
         "badPackageId": "The package has an invalid package ID in its config.xml; it was not installed.",
+        "selfIdChanged": "This package has the same package ID as Tizen App Manager but different app or service IDs. Installing it would break the app, so it was not installed. Uninstall Tizen App Manager first and install the package fresh.",
         "installTimeout": "The installation did not finish within 3 minutes. Check on the TV whether the app was installed."
     },
     "remote": {
@@ -39,13 +40,13 @@
         "update": "Update {{label}}",
         "installedVersion": "Installed: {{version}}",
         "versionUnknown": "Version: unknown (custom repo)",
-        "installTBI": "Install TizenBrew Installer",
+        "installSelf": "Install Tizen App Manager",
         "connectToTV": "Connect to TV",
         "installFromUSB": "Install from USB",
         "installFromGH": "Install from GitHub",
         "selectToInstall": "Select file to install",
-        "installingAgain": "TizenBrew Installer is installed as an USB Demo Package. It will now be reinstalled as a normal package.",
-        "alreadyInstalled": "TizenBrew Installer as an USB Demo Package is installed. You can now uninstall it.",
+        "installingAgain": "Tizen App Manager is installed as an USB Demo Package. It will now be reinstalled as a normal package.",
+        "alreadyInstalled": "Tizen App Manager as an USB Demo Package is installed. You can now uninstall it.",
         "latestUnavailable": "Could not check latest version online."
     },
     "installerDesktop": {
@@ -134,5 +135,20 @@
         "pinHint": "The PIN changes every time the installer service restarts. Keep this app open while you use the browser page.",
         "noAddress": "The TV address could not be found.",
         "installToast": "Installing {{name}} from the browser..."
+    },
+    "nav": {
+        "apps": "Apps",
+        "install": "Install",
+        "browser": "Browser access",
+        "settings": "Settings"
+    },
+    "home": {
+        "updateAvailable": "Update available",
+        "installed": "Installed",
+        "notInstalled": "Not installed",
+        "upToDate": "Up to date",
+        "checking": "Checking latest version...",
+        "ghDesc": "Any owner/repo with releases",
+        "usbDesc": ".wgt and .tpk files from a USB stick"
     }
 }

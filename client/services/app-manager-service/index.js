@@ -31,6 +31,7 @@ module.exports.onStart = function () {
     const { setValue } = require('./utils/Buxton2.js');
     const { join, dirname } = require('path');
     const { parsePackage, installPackage, isValidPackageId } = require('./utils/PackageInstallation.js');
+    const { SELF, isSelfPackage, checkSelfUpdate } = require('./utils/selfIdentity.js');
     const { findInstallFailure, parseUninstallOutput } = require('./utils/shellOutput.js');
     const { Connection, Events } = require('./utils/wsCommunication.js');
     const { homedir, networkInterfaces, tmpdir } = require('os');
@@ -97,7 +98,7 @@ module.exports.onStart = function () {
     }
     function requireUI(res) {
         if (wsClient) return true;
-        res.status(503).json({ code: 'notOpen', error: 'TizenBrew Installer is not open on the TV. Open it and try again.' });
+        res.status(503).json({ code: 'notOpen', error: 'Tizen App Manager is not open on the TV. Open it and try again.' });
         return false;
     }
 
@@ -167,7 +168,7 @@ module.exports.onStart = function () {
     }
 
     if (!isTV) {
-        console.log('Open up http://localhost:8091/ui/dist/index.html to access the TizenBrew Installer.');
+        console.log('Open up http://localhost:8091/ui/dist/index.html to access Tizen App Manager.');
         app.use(express.static(clientRoot()));
     }
 
@@ -243,7 +244,7 @@ module.exports.onStart = function () {
         });
         req.on('end', () => {
             if (tooBig) return res.status(413).json({ code: 'tooBig', error: 'The file is larger than 200 MB.' });
-            storeUploadAndInstall(Buffer.concat(chunks), name, res);
+            storeUploadAndInstall(Buffer.concat(chunks), name, res, req.get('x-confirm-self-update') === '1');
         });
     });
     // Actions the TV app (UI) carries out: it owns saved repos, lists, the
@@ -269,11 +270,23 @@ module.exports.onStart = function () {
             .catch(err => res.status(504).json({ code: 'timeout', error: err.message }));
     });
 
-    function storeUploadAndInstall(buffer, name, res) {
+    // confirmSelf: the page asked the user (and made a backup) before an
+    // update of this app itself; without it such a package gets 409.
+    function storeUploadAndInstall(buffer, name, res, confirmSelf) {
         // .wgt and .tpk are zip files.
         if (buffer.length < 4 || buffer[0] !== 0x50 || buffer[1] !== 0x4b) {
             return res.status(400).json({ code: 'notPackage', error: 'That is not a .wgt or .tpk package.' });
         }
+        // A package that cannot be parsed goes on; the TV app reports the error.
+        parsePackage(buffer).then(pkg => pkg, () => null).then(pkg => {
+            const selfError = checkSelfUpdate(pkg);
+            if (selfError) return res.status(400).json({ code: selfError, error: selfError });
+            if (isSelfPackage(pkg) && !confirmSelf) return res.status(409).json({ code: 'selfUpdateConfirm', version: pkg.version || '' });
+            sendUploadToUI(buffer, name, res);
+        });
+    }
+
+    function sendUploadToUI(buffer, name, res) {
         if (!requireUI(res)) return;
         try {
             let path;
@@ -282,7 +295,7 @@ module.exports.onStart = function () {
                 if (!existsSync(dir)) mkdirRecursive(dir);
                 path = dir + '/remote-upload.pkg';
             } else {
-                path = join(tmpdir(), 'tizenbrew-remote-upload.pkg');
+                path = join(tmpdir(), 'tam-remote-upload.pkg');
             }
             writeFileSync(path, buffer);
             setRemoteStatus({ kind: 'progress', key: 'remote.sent', args: { name } });
@@ -305,7 +318,7 @@ module.exports.onStart = function () {
                 if (!r.ok) throw new Error(`HTTP ${r.status} ${r.statusText}`);
                 return r.buffer();
             })
-            .then(buffer => storeUploadAndInstall(buffer, name, res))
+            .then(buffer => storeUploadAndInstall(buffer, name, res, !!(req.body && req.body.confirmSelf)))
             .catch(err => {
                 setRemoteStatus({ kind: 'error', key: 'remote.downloadFailed', args: { line: err.message } });
                 res.status(502).json({ code: 'downloadFailed', error: err.message });
@@ -360,7 +373,7 @@ module.exports.onStart = function () {
         return next;
     }
 
-    const SELF_PACKAGE = 'xvvl3S1bTI';
+    const SELF_PACKAGE = SELF.packageId;
     app.post(REMOTE_PATH + '/api/uninstall', express.json({ limit: '4kb' }), (req, res) => {
         if (!checkPin(req, res)) return;
         const id = String((req.body && req.body.id) || '').trim();
@@ -459,8 +472,14 @@ module.exports.onStart = function () {
 
     let isTizen7OrHigher = isTV && Number(tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version').split('.')[0]) >= 7;
     const isTizen3 = isTV && tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version').startsWith('3.0');
+    const httpServer = app.listen(8091);
+    if (!isTV) {
+        httpServer.on('listening', () => {
+            require('./utils/openBrowser.js').openBrowser('http://localhost:8091/ui/dist/index.html');
+        });
+    }
     const wsServer = new WebSocket.Server({
-        server: app.listen(8091),
+        server: httpServer,
         verifyClient: (info) => isLoopback(info.req.socket.remoteAddress)
     });
 
@@ -564,6 +583,11 @@ module.exports.onStart = function () {
                             wsConn.send(wsConn.Event(Events.Error, 'errors.badPackageId'));
                             return;
                         }
+                        const selfError = checkSelfUpdate(pkg);
+                        if (selfError) {
+                            wsConn.send(wsConn.Event(Events.Error, selfError));
+                            return;
+                        }
                         const packagePath = `/home/owner/share/tmp/sdk_tools/package.${pkg.isWgt ? 'wgt' : 'tpk'}`;
                         const reportResult = result => {
                             wsConn.send(wsConn.Event(Events.InstallationStatus, 'installStatus.installed'));
@@ -584,17 +608,9 @@ module.exports.onStart = function () {
                             return;
                         }
 
-                        if (payload.url && payload.url === 'reisxd/TizenBrewInstaller' &&
-                            !isTV && existsSync(`${homedir()}/share/tizenbrewInstallerConfig.json`)) {
-                            // Send the existing config to the TV
-                            PushFile(adbClient, '/home/owner/share/tizenbrewInstallerConfig.json', readFileSync(`${homedir()}/share/tizenbrewInstallerConfig.json`), () => {
-                                console.log('Config pushed to TV for Installer');
-                            });
-                        }
-
                         // Installing ourselves closes the app; let the UI schedule its relaunch first.
                         const selfUpdate = isTV && pkg.packageId === SELF_PACKAGE;
-                        if (selfUpdate) wsConn.send(wsConn.Event(Events.SelfUpdate, { appId: pkg.appId }));
+                        if (selfUpdate) wsConn.send(wsConn.Event(Events.SelfUpdate));
                         setTimeout(() => {
                             if (isTizen3 && isTV) {
                                 installPackage(packagePath, pkg.packageId)
@@ -801,7 +817,7 @@ module.exports.onStart = function () {
             const accessInfo = { accessToken: body.access_token, userId: body.userId };
             const password = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-4);
             const authorInfo = {
-                name: 'TizenBrew',
+                name: 'TizenAppManager',
                 email: body.inputEmailID,
                 password,
                 privilegeLevel: 'Partner'

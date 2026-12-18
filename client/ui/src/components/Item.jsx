@@ -5,7 +5,9 @@ function classNames(...classes) {
     return classes.filter(Boolean).join(' ')
 }
 
-export default function Item({ children, onClick, focusKey, upFocusKey }) {
+// className replaces the default size and look (used by the Home banner and tiles).
+// stopRight keeps focus on the last item of a row instead of jumping elsewhere.
+export default function Item({ children, onClick, focusKey, upFocusKey, className, stopRight }) {
   const { ref, focused } = useFocusable({
     focusKey,
     onEnterPress: () => onClick?.(),
@@ -14,6 +16,7 @@ export default function Item({ children, onClick, focusKey, upFocusKey }) {
         setFocus(upFocusKey);
         return false;
       }
+      if (dir === 'right' && stopRight) return false;
       return true;
     },
   });
@@ -32,7 +35,8 @@ export default function Item({ children, onClick, focusKey, upFocusKey }) {
       ref={ref}
       onClick={onClick}
       className={classNames(
-        'relative bg-gray-900 shadow-2xl rounded-3xl p-8 ring-1 ring-gray-900/10 sm:p-10 h-[35vh] lg:w-[20vw] xs:w-[90vw] hover-effect cursor-pointer mb-4',
+        'relative cursor-pointer hover-effect',
+        className || 'bg-slate-900 rounded-3xl p-8 sm:p-10 h-[35vh] lg:w-[20vw] xs:w-[90vw] mb-4',
         focused ? 'focus' : '',
       )}
     >

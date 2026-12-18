@@ -1,8 +1,8 @@
-# TizenBrew Installer repo list
+# Tizen App Manager repo list
 #
 # Add this file under Saved Repos > "Add repo list" as:
-#     KrX3D/TizenBrewInstaller/repos.md
-# (optional branch: KrX3D/TizenBrewInstaller/repos.md@dev)
+#     KrX3D/TizenAppManager/repos.md
+# (optional branch: KrX3D/TizenAppManager/repos.md@dev)
 #
 # Format:
 #   - one owner/repo per line
@@ -18,7 +18,7 @@
 KrX3D/TizenTube
 
 # More examples (remove the leading # to enable):
-# reisxd/TizenBrew
-# reisxd/TizenBrewInstaller      # trailing notes are ignored
+# KrX3D/HomeDock
+# KrX3D/TizenAppManager         # trailing notes are ignored
 # - someone/else                 # bullet form
 # someone/else/their-list.md     # nested list

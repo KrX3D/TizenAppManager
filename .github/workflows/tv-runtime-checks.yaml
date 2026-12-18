@@ -28,6 +28,24 @@ jobs:
       - name: Check TV rules
         run: NODE_PATH="$RUNNER_TEMP/tv-checks/node_modules" node .github/scripts/check-tv-rules.js
 
+  # Package/app/service IDs may only change with a new major version; a
+  # changed app ID in the same package breaks the installed app on the TV.
+  app-identity:
+    name: App identity unchanged
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Check app identity
+        run: node .github/scripts/check-identity.js
+
   service-node4:
     name: Service bundle parses on Node 4.4.3
     runs-on: ubuntu-latest
@@ -39,7 +57,7 @@ jobs:
           node-version: 22
 
       - name: Build service bundle
-        working-directory: client/services/tizenbrew-installer-service
+        working-directory: client/services/app-manager-service
         run: |
           npm ci --include=dev --no-audit --no-fund
           npm run build
@@ -55,10 +73,10 @@ jobs:
       - name: Compile bundle with Node 4.4.3
         run: |
           "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-syntax.js \
-            client/services/tizenbrew-installer-service/dist/index.js
+            client/services/app-manager-service/dist/index.js
 
       # The syntax check cannot see missing runtime functions.
       - name: Sign a package with Node 4.4.3
         run: |
           "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-signing.js \
-            client/services/tizenbrew-installer-service/transpiled
+            client/services/app-manager-service/transpiled

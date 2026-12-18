@@ -15,10 +15,10 @@ function hasAlarm() {
 export function scheduleRelaunch() {
     if (!hasAlarm()) return false;
     try {
-        var appId = tizen.application.getAppInfo().id;
+        var ownId = tizen.application.getAppInfo().id;
         tizen.alarm.removeAll();
         DELAYS.forEach(function(seconds) {
-            tizen.alarm.add(new tizen.AlarmRelative(seconds), appId);
+            tizen.alarm.add(new tizen.AlarmRelative(seconds), ownId);
         });
         return true;
     } catch (err) {

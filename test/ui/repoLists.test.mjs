@@ -45,7 +45,7 @@ describe('parseListText', () => {
         '﻿# My TV apps',
         '<!-- comment -->',
         '- reisxd/TizenTube',
-        '* https://github.com/KrX3D/TizenBrew.git  (my fork)',
+        '* https://github.com/KrX3D/HomeDock.git  (my fork)',
         '1. `owner/repo`',
         '+ reisxd/tizentube',
         'KrX3D/lists/nested.md',
@@ -57,7 +57,7 @@ describe('parseListText', () => {
 
     it('collects repos and nested lists, skips comments and duplicates', () => {
         const r = parseListText(TEXT);
-        assert.deepEqual(r.repos, ['reisxd/TizenTube', 'KrX3D/TizenBrew', 'owner/repo']);
+        assert.deepEqual(r.repos, ['reisxd/TizenTube', 'KrX3D/HomeDock', 'owner/repo']);
         assert.deepEqual(r.lists.map(l => l.id), ['krx3d/lists/nested.md']);
     });
 

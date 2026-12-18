@@ -4,7 +4,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { join } = require('path');
 
-const SERVICE = join(__dirname, '../../client/services/tizenbrew-installer-service');
+const SERVICE = join(__dirname, '../../client/services/app-manager-service');
 const JSZip = require(join(SERVICE, 'node_modules/jszip'));
 const { parsePackage } = require(join(SERVICE, 'utils/PackageInstallation.js'));
 
@@ -40,6 +40,7 @@ describe('parsePackage', () => {
             packageId: 'A2ZSVGVXAj',
             appId: 'A2ZSVGVXAj.TizenTube',
             version: '1.6.2',
+            serviceIds: ['A2ZSVGVXAj.Service'],
             isWgt: true
         });
     });
@@ -50,6 +51,7 @@ describe('parsePackage', () => {
             packageId: 'org.example.native',
             appId: 'org.example.native.ui',
             version: '2.0.1',
+            serviceIds: [],
             isWgt: false
         });
     });

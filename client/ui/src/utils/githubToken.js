@@ -2,9 +2,10 @@
 // per IP address; with one it allows 5000. Stored only in this app's
 // localStorage and sent only to api.github.com and to our own service.
 import { useState, useEffect } from 'preact/hooks';
+import { STORAGE_KEYS } from './storageMigration.js';
 
-var STORAGE_KEY = 'tb-github-token';
-var CHANGE_EVENT = 'tb-github-token-changed';
+var STORAGE_KEY = STORAGE_KEYS.githubToken;
+var CHANGE_EVENT = 'tam-github-token-changed';
 
 export function getGitHubToken() {
     try {

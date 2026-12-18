@@ -1,4 +1,4 @@
-import { ArrowDownIcon, KeyIcon, TvIcon } from '@heroicons/react/16/solid';
+import { ArrowDownIcon, TvIcon } from '@heroicons/react/16/solid';
 import { useContext, useState, useRef } from 'react';
 import { GlobalStateContext } from '../components/ClientContext.jsx';
 import Item from '../components/Item.jsx';
@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'preact-iso';
 import { Events } from '../components/WebSocketClient.js';
 import { useEffect } from 'preact/hooks';
+import { APP_REPO } from '../utils/storageMigration.js';
+import { repoLabel } from '../utils/versionInfo.js';
 
 export default function Desktop() {
     const context = useContext(GlobalStateContext);
@@ -68,14 +70,14 @@ export default function Desktop() {
                             context.state.client.send({
                                 type: Events.InstallPackage,
                                 payload: {
-                                    url: context.state.sharedData.tizenBrewRepo
+                                    url: context.state.sharedData.activeRepo
                                 }
                             })
                         }}>
                             <h3 className='text-indigo-400 text-base/7 font-semibold'>
                                 <span className='flex items-center gap-2'>
                                     <ArrowDownIcon className='h-8 w-8 text-indigo-400' />
-                                    {t('installer.installTB')}
+                                    {t('installer.install', { label: repoLabel(context.state.sharedData.activeRepo) })}
                                 </span>
                             </h3>
                         </Item>
@@ -83,14 +85,14 @@ export default function Desktop() {
                             context.state.client.send({
                                 type: Events.InstallPackage,
                                 payload: {
-                                    url: 'reisxd/TizenBrewInstaller'
+                                    url: APP_REPO
                                 }
                             })
                         }}>
                             <h3 className='text-indigo-400 text-base/7 font-semibold'>
                                 <span className='flex items-center gap-2'>
                                     <ArrowDownIcon className='h-8 w-8 text-indigo-400' />
-                                    {t('installer.installTBI')}
+                                    {t('installer.installSelf')}
                                 </span>
                             </h3>
                         </Item>
@@ -114,15 +116,6 @@ export default function Desktop() {
                                     {t('installer.selectToInstall')}
                                 </span>
                             </h3>
-                        </Item>
-                        <Item onClick={() => loc.route('/ui/dist/index.html/github-token')}>
-                            <h3 className='text-slate-300 text-base/7 font-semibold'>
-                                <span className='flex items-center gap-2'>
-                                    <KeyIcon className='h-8 w-8 text-slate-300' />
-                                    {t('githubToken.button')}
-                                </span>
-                            </h3>
-                            <p className="mt-2 text-sm text-slate-400">{t('githubToken.desc')}</p>
                         </Item>
                     </>
                 ) : (

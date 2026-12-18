@@ -4,7 +4,7 @@
 // add it here as a case.
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { findInstallFailure, parseUninstallOutput } = require('../../client/services/tizenbrew-installer-service/utils/shellOutput.js');
+const { findInstallFailure, parseUninstallOutput } = require('../../client/services/app-manager-service/utils/shellOutput.js');
 
 const INSTALL_OK = [
     'app_id[A2ZSVGVXAj.TizenTube] install start',

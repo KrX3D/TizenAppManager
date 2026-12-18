@@ -269,7 +269,7 @@ export default function SavedRepos() {
     const { state, dispatch } = useContext(GlobalStateContext);
     const loc = useLocation();
     const { t } = useTranslation();
-    const { repoList, tizenBrewRepo } = state.sharedData;
+    const { repoList, activeRepo } = state.sharedData;
     const repoLists = state.sharedData.repoLists || [];
     const repoMeta = state.sharedData.repoMeta || {};
     const versionRefreshTick = state.sharedData.versionRefreshTick || 0;
@@ -282,7 +282,7 @@ export default function SavedRepos() {
     const [pickerIndex, setPickerIndex] = useState(null);
 
     useEffect(() => {
-        const activeIndex = repoList.indexOf(tizenBrewRepo);
+        const activeIndex = repoList.indexOf(activeRepo);
         setFocus(repoList.length ? `repo-row-${activeIndex >= 0 ? activeIndex : 0}` : 'list-add');
     }, []);
 
@@ -343,7 +343,7 @@ export default function SavedRepos() {
     }
 
     function selectRepo(repo) {
-        dispatch({ type: 'SET_TIZENBREW_REPO', payload: repo });
+        dispatch({ type: 'SET_ACTIVE_REPO', payload: repo });
         loc.route('/ui/dist/index.html');
         setFocus('sn:focusable-item-1');
     }
@@ -358,7 +358,7 @@ export default function SavedRepos() {
     function installRepo(repo, tag) {
         // Guard: client may not be ready yet if the user navigated here fast
         if (!state.client) return;
-        dispatch({ type: 'SET_TIZENBREW_REPO', payload: repo });
+        dispatch({ type: 'SET_ACTIVE_REPO', payload: repo });
         state.client.send({ type: Events.InstallPackage, payload: tag ? { url: repo, tag } : { url: repo } });
         loc.route('/ui/dist/index.html');
         setFocus('sn:focusable-item-1');
@@ -418,7 +418,7 @@ export default function SavedRepos() {
                         <RepoRow
                             key={repo}
                             repo={repo}
-                            isActive={repo === tizenBrewRepo}
+                            isActive={repo === activeRepo}
                             focusKey={`repo-row-${i}`}
                             versionInfo={versionMap[repo]}
                             clientReady={clientReady}

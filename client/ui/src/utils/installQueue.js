@@ -2,12 +2,14 @@
 // InstallPackage websocket event and waits for the service to answer before
 // starting the next one. WebSocketClient reports results back via onInstall*.
 
+import { APP_REPO, renameRepo } from './storageMigration.js';
+
 var INSTALL_PACKAGE = 1; // Events.InstallPackage (not imported: WebSocketClient imports this file)
 var INACTIVITY_MS = 120000; // no status/result from the service for this long = failed
 var GAP_MS = 6000;          // let the service close its adb connection between installs
 
 // The installer replacing itself would kill the queue, so it goes last.
-var SELF_REPOS = ['reisxd/tizenbrewinstaller', 'krx3d/tizenbrewinstaller'];
+var SELF_REPO = APP_REPO.toLowerCase();
 
 var state = { items: [], active: false, finished: false };
 var listeners = [];
@@ -80,7 +82,7 @@ export function startQueue(wsClient, repos, finishCallback) {
     if (state.active || !wsClient || !repos.length) return;
     client = wsClient;
     onFinish = finishCallback || null;
-    var isSelf = function(r) { return SELF_REPOS.indexOf(r.repo.toLowerCase()) >= 0; };
+    var isSelf = function(r) { return renameRepo(r.repo).toLowerCase() === SELF_REPO; };
     var ordered = repos.filter(function(r) { return !isSelf(r); }).concat(repos.filter(isSelf));
     state = {
         active: true,

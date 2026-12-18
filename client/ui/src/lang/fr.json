@@ -23,18 +23,16 @@
         "resigningDeviceSameNetwork": "Votre appareil doit être sur le même réseau que votre TV."
     },
     "installer": {
-        "installTB": "Installer TizenBrew",
-        "updateTB": "Mettre à jour TizenBrew",
         "installFromUSB": "Installer à partir d'un périphérique USB",
         "installFromGH": "Installer depuis GitHub",
         "selectToInstall": "Sélectionner un fichier à installer",
-        "installingAgain": "TizenBrew Installer est installé en tant que Paquet Démo USB. Il va maintenant être réinstallé en tant que paquet normal.",
-        "alreadyInstalled": "Le Paquet Démo USB de TizenBrew Installer est installé. Vous pouvez maintenant le supprimer.",
+        "installingAgain": "Tizen App Manager est installé en tant que Paquet Démo USB. Il va maintenant être réinstallé en tant que paquet normal.",
+        "alreadyInstalled": "Le Paquet Démo USB de Tizen App Manager est installé. Vous pouvez maintenant le supprimer.",
         "install": "Installer {{label}}",
         "update": "Mettre à jour {{label}}",
         "installedVersion": "Installé : {{version}}",
         "versionUnknown": "Version : inconnue (dépôt personnalisé)",
-        "installTBI": "Installer TizenBrew Installer",
+        "installSelf": "Installer Tizen App Manager",
         "connectToTV": "Connecter à la TV"
     },
     "installerDesktop": {

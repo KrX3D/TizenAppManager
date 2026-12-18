@@ -4,6 +4,7 @@ import { getGitHubToken, setGitHubToken, formatResetTime } from '../utils/github
 import { onInstallProgress, onInstallResult, onInstallError, onInstallFatal } from '../utils/installQueue.js';
 import { runRemoteRequest } from '../utils/remoteRequests.js';
 import { scheduleRelaunch } from '../utils/selfRelaunch.js';
+import { APP_REPO } from '../utils/storageMigration.js';
 
 const Events = {
     InstallPackage:           1,
@@ -54,7 +55,7 @@ class Client {
                     onInstallFatal(i18next.t('queue.needsCertificate'));
                     this.context.dispatch({ type: 'SET_QR_CODE', payload: true });
                 } else if (payload.response === 0) {
-                    if (payload.packageInfo?.appId && this.lastInstallUrl && this.lastInstallUrl !== 'reisxd/TizenBrewInstaller') {
+                    if (payload.packageInfo?.appId && this.lastInstallUrl && this.lastInstallUrl !== APP_REPO) {
                         recordInstalledAppId(this.lastInstallUrl, payload.packageInfo.appId);
                         this.context.dispatch({ type: 'REFRESH_VERSIONS' });
                     }

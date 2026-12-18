@@ -84,7 +84,7 @@ export default function App() {
     <ErrorBoundary>
       <LocationProvider>
         <Header ref={headerRef} />
-        <div className="bg-slate-800 text-white overflow-hidden" style={{ height: `calc(100vh - ${headerHeight}px)` }}>
+        <div className="bg-ink text-white overflow-hidden" style={{ height: `calc(100vh - ${headerHeight}px)` }}>
           <div className={`flex justify-center px-[3vw] ${!context.state.sharedData.error.message ? 'hidden' : ''}`}>
             <div class="flex items-start p-4 mb-4 rounded-lg bg-slate-900 mt-6 w-full max-w-[94vw] text-red-300 border border-red-700" role="alert">
               <ExclamationCircleIcon className="h-7 w-7 mr-3 mt-1 flex-shrink-0" />
@@ -161,7 +161,7 @@ function startService(context) {
   const testWS = new WebSocket('ws://localhost:8091');
   testWS.onerror = () => {
     const pkgId = tizen.application.getCurrentApplication().appInfo.packageId;
-    const serviceId = pkgId + '.InstallerService';
+    const serviceId = pkgId + '.AppManagerService';
     tizen.application.launchAppControl(
       new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/service'),
       serviceId,
