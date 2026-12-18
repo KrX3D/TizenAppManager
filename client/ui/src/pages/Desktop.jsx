@@ -68,7 +68,7 @@ export default function Desktop() {
                             context.state.client.send({
                                 type: Events.InstallPackage,
                                 payload: {
-                                    url: context.state.sharedData.tizenBrewRepo
+                                    url: context.state.sharedData.activeRepo
                                 }
                             })
                         }}>

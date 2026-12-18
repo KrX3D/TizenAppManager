@@ -29,7 +29,7 @@ export default function Home() {
 
     if (!isTizenApiAvailable) loc.route('/ui/dist/index.html/desktop');
 
-    const activeRepo = context.state.sharedData.tizenBrewRepo;
+    const activeRepo = context.state.sharedData.activeRepo;
     const versionRefreshTick = context.state.sharedData.versionRefreshTick || 0;
     const label = repoLabel(activeRepo);
     const installedVersion = getInstalledVersion(activeRepo);

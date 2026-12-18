@@ -3,6 +3,11 @@ import { parseListPath, syncRepoLists } from './repoLists.js';
 import { getGitHubToken, setGitHubToken, maskToken, githubFetch, looksLikeGitHubToken } from './githubToken.js';
 import { startQueue } from './installQueue.js';
 import { checkAppExists } from './appExists.js';
+import { STORAGE_KEYS, migrateRepoList, migrateRepoLists, migrateRepoMeta, renameRepo } from './storageMigration.js';
+
+var BACKUP_APP = 'TizenAppManager';
+// Backups made before v2.0.0 used the app's old name and field names.
+var LEGACY_BACKUP_APP = 'TizenBrewInstaller';
 
 // Handles requests from the browser page (http://<tv>:8091/remote), relayed
 // by the service. The TV app owns saved repos, lists and the token, and only
@@ -19,10 +24,10 @@ function readJson(key, fallback) {
 
 function readSources() {
     return {
-        repoList: readJson('tizenBrewRepoList', []),
-        repoLists: readJson('tizenBrewRepoLists', []),
-        repoMeta: readJson('tizenBrewRepoMeta', {}),
-        activeRepo: localStorage.getItem('tizenBrewRepo') || ''
+        repoList: readJson(STORAGE_KEYS.repoList, []),
+        repoLists: readJson(STORAGE_KEYS.repoLists, []),
+        repoMeta: readJson(STORAGE_KEYS.repoMeta, {}),
+        activeRepo: localStorage.getItem(STORAGE_KEYS.activeRepo) || ''
     };
 }
 
@@ -127,24 +132,25 @@ function tvInfo() {
 function backup(includeToken) {
     var s = readSources();
     var out = {
-        app: 'TizenBrewInstaller',
+        app: BACKUP_APP,
         format: 1,
         exportedAt: new Date().toISOString(),
         repoList: s.repoList,
         repoLists: s.repoLists,
         repoMeta: s.repoMeta,
-        tizenBrewRepo: s.activeRepo
+        activeRepo: s.activeRepo
     };
     if (includeToken && getGitHubToken()) out.githubToken = getGitHubToken();
     return out;
 }
 
 function restore(data, dispatch) {
-    if (!data || data.app !== 'TizenBrewInstaller' || !Array.isArray(data.repoList)) return { error: 'badBackup' };
-    var repoList = data.repoList.filter(function(r) { return typeof r === 'string' && cleanRepo(r); });
-    var repoLists = Array.isArray(data.repoLists) ? data.repoLists.filter(function(l) { return l && l.id && l.owner && l.repo && l.path; }) : [];
-    var repoMeta = data.repoMeta && typeof data.repoMeta === 'object' ? data.repoMeta : {};
-    dispatch({ type: 'RESTORE_SETTINGS', payload: { repoList: repoList, repoLists: repoLists, repoMeta: repoMeta, tizenBrewRepo: data.tizenBrewRepo } });
+    if (!data || (data.app !== BACKUP_APP && data.app !== LEGACY_BACKUP_APP) || !Array.isArray(data.repoList)) return { error: 'badBackup' };
+    var repoList = migrateRepoList(data.repoList.filter(function(r) { return typeof r === 'string' && cleanRepo(r); }));
+    var repoLists = migrateRepoLists(Array.isArray(data.repoLists) ? data.repoLists.filter(function(l) { return l && l.id && l.owner && l.repo && l.path; }) : []);
+    var repoMeta = migrateRepoMeta(data.repoMeta && typeof data.repoMeta === 'object' ? data.repoMeta : {});
+    var activeRepo = renameRepo(data.activeRepo || data.tizenBrewRepo);
+    dispatch({ type: 'RESTORE_SETTINGS', payload: { repoList: repoList, repoLists: repoLists, repoMeta: repoMeta, activeRepo: activeRepo } });
     if (data.githubToken && looksLikeGitHubToken(data.githubToken)) setGitHubToken(data.githubToken);
     return { data: readSources() };
 }

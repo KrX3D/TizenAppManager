@@ -1,4 +1,5 @@
 import { githubFetch, describeGitHubFailure, gitHubError } from './githubToken.js';
+import { RELEASE_META_PREFIX } from './storageMigration.js';
 
 export function normalizeRepo(repo) {
     if (!repo) return '';
@@ -92,7 +93,7 @@ export function fetchAllVersionInfo(repoList, force) {
 }
 
 function getCacheKey(repo) {
-    return 'tb-release-meta:' + normalizeRepo(repo);
+    return RELEASE_META_PREFIX + normalizeRepo(repo);
 }
 
 function readCachedReleaseInfo(repo) {
@@ -203,7 +204,7 @@ export function invalidateReleaseInfoCache() {
         if (typeof localStorage === 'undefined') return;
         for (var i = 0; i < localStorage.length; i++) {
             var key = localStorage.key(i);
-            if (!key || key.indexOf('tb-release-meta:') !== 0) continue;
+            if (!key || key.indexOf(RELEASE_META_PREFIX) !== 0) continue;
             var parsed = JSON.parse(localStorage.getItem(key));
             if (parsed && parsed.cachedAt) {
                 parsed.cachedAt = 0;
@@ -322,7 +323,7 @@ export function clearReleaseInfoCacheForMissingRepos(repoList) {
         repoList.forEach(function(repo) { keep[getCacheKey(repo)] = true; });
         for (var i = 0; i < localStorage.length; i++) {
             var key = localStorage.key(i);
-            if (key && key.indexOf('tb-release-meta:') === 0 && !keep[key]) {
+            if (key && key.indexOf(RELEASE_META_PREFIX) === 0 && !keep[key]) {
                 localStorage.removeItem(key);
                 i--;
             }

@@ -7,7 +7,7 @@ import Item from "../components/Item.jsx";
 
 export default function InstallFromGitHub() {
     const { state, dispatch } = useContext(GlobalStateContext);
-    const [name, setName] = useState(state.sharedData.tizenBrewRepo || '');
+    const [name, setName] = useState(state.sharedData.activeRepo || '');
     const loc = useLocation();
     const inputRef = useRef(null);
     // Only install when the user explicitly confirmed with Enter/OK
@@ -21,7 +21,7 @@ export default function InstallFromGitHub() {
         const repo = name.trim();
         if (repo) {
             dispatch({ type: 'ADD_REPO', payload: repo });
-            dispatch({ type: 'SET_TIZENBREW_REPO', payload: repo });
+            dispatch({ type: 'SET_ACTIVE_REPO', payload: repo });
             state.client.send({ type: Events.InstallPackage, payload: { url: repo } });
         }
         loc.route('/ui/dist/index.html');
