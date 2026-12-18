@@ -472,8 +472,14 @@ module.exports.onStart = function () {
 
     let isTizen7OrHigher = isTV && Number(tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version').split('.')[0]) >= 7;
     const isTizen3 = isTV && tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version').startsWith('3.0');
+    const httpServer = app.listen(8091);
+    if (!isTV) {
+        httpServer.on('listening', () => {
+            require('./utils/openBrowser.js').openBrowser('http://localhost:8091/ui/dist/index.html');
+        });
+    }
     const wsServer = new WebSocket.Server({
-        server: app.listen(8091),
+        server: httpServer,
         verifyClient: (info) => isLoopback(info.req.socket.remoteAddress)
     });
 

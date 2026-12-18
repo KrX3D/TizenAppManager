@@ -21,7 +21,7 @@ Useful on Termux or if you don't want a prebuilt binary:
 3. `git clone https://github.com/KrX3D/TizenAppManager.git`
 4. `cd TizenAppManager/client/ui && npm install --force && npm run build`
 5. `cd ../services/app-manager-service && npm install`
-6. `node .`
+6. `node .` opens http://localhost:8091/ui/dist/index.html in your browser once the service runs (set `TAM_NO_BROWSER=1` to turn that off).
 
 ## Upgrading from 1.x
 

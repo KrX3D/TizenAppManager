@@ -7,19 +7,26 @@ import { GlobalStateContext } from './ClientContext.jsx';
 import Logo from '../assets/logo.svg';
 import { useTranslation } from 'react-i18next';
 
+function onHome() {
+    return window.location.pathname === '/ui/dist/index.html' || window.location.pathname === '/ui/dist/index.html/';
+}
+// Down from the top bar on Home goes to the banner, not to whatever tile is
+// nearest below.
+function headerArrow(dir) {
+    if (dir === 'down' && onHome()) {
+        setFocus('home-card-install');
+        return false;
+    }
+    return true;
+}
+
 function Button({ children, route, focus, focusKey }) {
     const location = useLocation();
     const goToRoute = () => location.route(`/ui/dist/index.html${route}`);
     const { ref, focusSelf, focused } = useFocusable({
         focusKey,
         onEnterPress: goToRoute,
-        onArrowPress: (dir) => {
-            if (dir === 'down' && (window.location.pathname === '/ui/dist/index.html' || window.location.pathname === '/ui/dist/index.html/')) {
-                setFocus('home-card-install');
-                return false;
-            }
-            return true;
-        }
+        onArrowPress: headerArrow
     });
 
     if (focus) {
@@ -37,8 +44,30 @@ function Button({ children, route, focus, focusKey }) {
         </button>
     );
 }
-// Sections shown as pills in the top bar. They only show where you are and can
-// be clicked with a mouse; the remote moves through the Home tiles instead.
+// Sections shown as pills in the top bar; reachable with the remote (Up from
+// the page, then Left/Right) and the mouse.
+function Tab({ tab, on, label, first }) {
+    const location = useLocation();
+    const goToRoute = () => location.route(`/ui/dist/index.html${tab.route}`);
+    const { ref, focused } = useFocusable({
+        focusKey: 'nav-tab-' + tab.key,
+        onEnterPress: goToRoute,
+        onArrowPress: (dir) => (dir === 'left' && first ? false : headerArrow(dir))
+    });
+    return (
+        <span
+            ref={ref}
+            onClick={goToRoute}
+            className={`cursor-pointer whitespace-nowrap rounded-full px-[1.2vw] py-[0.8vh] mr-[0.4vw] text-[2.1vh] ${on ? 'bg-slate-100 text-ink font-bold' : 'text-slate-400 hover:text-slate-100'} ${focused ? 'focus' : ''}`}
+        >
+            {label}
+        </span>
+    );
+}
+
+// The PC installer (no Tizen APIs) only needs its own page: no tabs there.
+const isDesktop = typeof tizen === 'undefined';
+
 const TABS = [
     { key: 'apps', route: '/', match: ['', '/', '/saved-repos', '/add-repo-list'] },
     { key: 'install', route: '/install-from-gh', match: ['/install-from-gh', '/install-from-usb'] },
@@ -57,20 +86,13 @@ export default function Header() {
             <nav aria-label="Global" className="flex items-center h-full">
                 <img src={Logo} className="h-[6vh] w-[6vh]" />
                 <span className="ml-[1vw] text-[3vh] font-semibold text-slate-100 whitespace-nowrap">Tizen App Manager</span>
-                <div className="hidden lg:flex items-center ml-[3vw]">
-                    {TABS.map(tab => {
-                        const on = tab.match.indexOf(sub) >= 0;
-                        return (
-                            <span
-                                key={tab.key}
-                                onClick={() => location.route(`/ui/dist/index.html${tab.route}`)}
-                                className={`cursor-pointer whitespace-nowrap rounded-full px-[1.2vw] py-[0.8vh] mr-[0.4vw] text-[2.1vh] ${on ? 'bg-slate-100 text-ink font-bold' : 'text-slate-400 hover:text-slate-100'}`}
-                            >
-                                {t('nav.' + tab.key)}
-                            </span>
-                        );
-                    })}
-                </div>
+                {!isDesktop && (
+                    <div className="hidden lg:flex items-center ml-[3vw]">
+                        {TABS.map((tab, i) => (
+                            <Tab key={tab.key} tab={tab} first={i === 0} on={tab.match.indexOf(sub) >= 0} label={t('nav.' + tab.key)} />
+                        ))}
+                    </div>
+                )}
                 <div className="ml-auto flex items-center">
                     <span className="hidden md:inline-block mr-[1vw] text-[1.9vh] text-slate-400 whitespace-nowrap">
                         {t(state?.sharedData?.state || '...')}
