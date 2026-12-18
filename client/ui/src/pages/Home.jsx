@@ -142,7 +142,7 @@ export default function Home() {
 
             <Item
                 focusKey="home-card-install"
-                upFocusKey="sn:focusable-item-1"
+                upFocusKey="nav-tab-apps"
                 className="ember-banner no-zoom rounded-[3vh] h-[34vh] px-[3vw] py-[4vh] mb-[4vh] text-white"
                 onClick={() => {
                     context.state.client.send({ type: Events.InstallPackage, payload: { url: activeRepo } });
@@ -156,6 +156,8 @@ export default function Home() {
                     {installed && installedVersion ? installedVersion : ''}
                     {installed && installedVersion && latestVersion && updateAvailable ? ' \u2192 ' + latestVersion : ''}
                     {installed && installedVersion ? ' \u00b7 ' : ''}
+                    {latestVersion && latestSource === 'cache_fresh' ? t('home.cached') + ' \u00b7 ' : ''}
+                    {latestVersion && latestSource === 'cache_stale' ? t('home.cachedStale') + ' \u00b7 ' : ''}
                     {activeRepo}
                 </p>
                 <div className="flex items-center mt-[2.5vh]">
@@ -167,8 +169,6 @@ export default function Home() {
                     </span>
                     <span className="text-[1.8vh] text-white/80">
                         {latestVersion && !updateAvailable && installed && latestSource === 'online' ? '\u2713 ' + t('home.upToDate') : ''}
-                        {latestVersion && latestSource === 'cache_fresh' ? ' (cached)' : ''}
-                        {latestVersion && latestSource === 'cache_stale' ? ' (cached, online check failed)' : ''}
                         {loadingLatest && !latestVersion ? t('home.checking') : ''}
                     </span>
                 </div>

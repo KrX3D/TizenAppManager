@@ -25,7 +25,7 @@ export default function InstallFromGitHub() {
             state.client.send({ type: Events.InstallPackage, payload: { url: repo } });
         }
         loc.route('/ui/dist/index.html');
-        setFocus('sn:focusable-item-1');
+        setFocus('nav-tab-apps');
     }
 
     return (

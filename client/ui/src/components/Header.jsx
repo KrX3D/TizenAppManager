@@ -1,7 +1,5 @@
-import { HomeIcon, QuestionMarkCircleIcon } from '@heroicons/react/16/solid';
-import { useFocusable } from '@noriginmedia/norigin-spatial-navigation';
-import { setFocus } from '@noriginmedia/norigin-spatial-navigation';
-import { useEffect, useContext } from 'preact/hooks';
+import { useFocusable, setFocus, FocusContext } from '@noriginmedia/norigin-spatial-navigation';
+import { useContext } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { GlobalStateContext } from './ClientContext.jsx';
 import Logo from '../assets/logo.svg';
@@ -20,39 +18,15 @@ function headerArrow(dir) {
     return true;
 }
 
-function Button({ children, route, focus, focusKey }) {
-    const location = useLocation();
-    const goToRoute = () => location.route(`/ui/dist/index.html${route}`);
-    const { ref, focusSelf, focused } = useFocusable({
-        focusKey,
-        onEnterPress: goToRoute,
-        onArrowPress: headerArrow
-    });
-
-    if (focus) {
-        useEffect(() => {
-            focusSelf();
-        }, []);
-    }
-    return (
-        <button
-            ref={ref}
-            className={`flex items-center justify-center p-[1vh] ml-[0.6vw] rounded-full bg-slate-900 hover:bg-slate-700 text-slate-100 hover-effect ${focused ? 'focus' : ''}`}
-            onClick={goToRoute}
-        >
-            {children}
-        </button>
-    );
-}
 // Sections shown as pills in the top bar; reachable with the remote (Up from
-// the page, then Left/Right) and the mouse.
-function Tab({ tab, on, label, first }) {
+// the page lands on Apps, then Left/Right) and the mouse.
+function Tab({ tab, on, label, first, last }) {
     const location = useLocation();
     const goToRoute = () => location.route(`/ui/dist/index.html${tab.route}`);
     const { ref, focused } = useFocusable({
         focusKey: 'nav-tab-' + tab.key,
         onEnterPress: goToRoute,
-        onArrowPress: (dir) => (dir === 'left' && first ? false : headerArrow(dir))
+        onArrowPress: (dir) => (dir === 'left' && first ? false : dir === 'right' && last ? false : headerArrow(dir))
     });
     return (
         <span
@@ -68,11 +42,30 @@ function Tab({ tab, on, label, first }) {
 // The PC installer (no Tizen APIs) only needs its own page: no tabs there.
 const isDesktop = typeof tizen === 'undefined';
 
+// Moving up into the bar from any page always lands on the first tab.
+function TabBar({ sub, t }) {
+    const { ref, focusKey } = useFocusable({
+        focusKey: 'nav-tabs',
+        preferredChildFocusKey: 'nav-tab-apps',
+        saveLastFocusedChild: false,
+        trackChildren: true
+    });
+    return (
+        <FocusContext.Provider value={focusKey}>
+            <div ref={ref} className="hidden lg:flex items-center ml-[3vw]">
+                {TABS.map((tab, i) => (
+                    <Tab key={tab.key} tab={tab} first={i === 0} last={i === TABS.length - 1} on={tab.match.indexOf(sub) >= 0} label={t('nav.' + tab.key)} />
+                ))}
+            </div>
+        </FocusContext.Provider>
+    );
+}
+
 const TABS = [
     { key: 'apps', route: '/', match: ['', '/', '/saved-repos', '/add-repo-list'] },
     { key: 'install', route: '/install-from-gh', match: ['/install-from-gh', '/install-from-usb'] },
     { key: 'browser', route: '/remote-access', match: ['/remote-access'] },
-    { key: 'settings', route: '/github-token', match: ['/github-token', '/about'] }
+    { key: 'settings', route: '/github-token', match: ['/github-token'] }
 ];
 
 export default function Header() {
@@ -86,24 +79,10 @@ export default function Header() {
             <nav aria-label="Global" className="flex items-center h-full">
                 <img src={Logo} className="h-[6vh] w-[6vh]" />
                 <span className="ml-[1vw] text-[3vh] font-semibold text-slate-100 whitespace-nowrap">Tizen App Manager</span>
-                {!isDesktop && (
-                    <div className="hidden lg:flex items-center ml-[3vw]">
-                        {TABS.map((tab, i) => (
-                            <Tab key={tab.key} tab={tab} first={i === 0} on={tab.match.indexOf(sub) >= 0} label={t('nav.' + tab.key)} />
-                        ))}
-                    </div>
-                )}
-                <div className="ml-auto flex items-center">
-                    <span className="hidden md:inline-block mr-[1vw] text-[1.9vh] text-slate-400 whitespace-nowrap">
-                        {t(state?.sharedData?.state || '...')}
-                    </span>
-                    <Button route="/" focus={true} focusKey="sn:focusable-item-1">
-                        <HomeIcon className="h-[3.6vh] w-[3.6vh]" />
-                    </Button>
-                    <Button route="/about" focusKey="sn:focusable-item-2">
-                        <QuestionMarkCircleIcon className="h-[3.6vh] w-[3.6vh]" />
-                    </Button>
-                </div>
+                {!isDesktop && <TabBar sub={sub} t={t} />}
+                <span className="hidden md:inline-block ml-auto text-[1.9vh] text-slate-400 whitespace-nowrap">
+                    {t(state?.sharedData?.state || '...')}
+                </span>
             </nav>
         </header>
     );
