@@ -245,6 +245,7 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
           target_commitish: ${{ github.sha }}
+          # Keep TBI_METADATA (legacy name) until installed versions read APP_METADATA too, see README.
           body: |
             Built from branch: `${{ env.SOURCE_BRANCH }}`
             Commit: `${{ github.sha }}`
@@ -264,6 +265,7 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
           target_commitish: ${{ github.sha }}
+          # Keep TBI_METADATA (legacy name) until installed versions read APP_METADATA too, see README.
           body: |
             Built from branch: `${{ env.SOURCE_BRANCH }}`
             Commit: `${{ github.sha }}`

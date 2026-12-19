@@ -116,7 +116,7 @@ function writeCachedReleaseInfo(repo, data) {
     } catch (_) {}
 }
 
-// Fallback for repos whose GitHub releases don't declare TBI_METADATA: trust the
+// Fallback for repos whose GitHub releases don't declare APP_METADATA: trust the
 // appId actually parsed from the package we just installed, so getInstalledVersion
 // still works instead of silently reporting "not installed".
 export function recordInstalledAppId(repo, appId) {
@@ -126,9 +126,13 @@ export function recordInstalledAppId(repo, appId) {
     writeCachedReleaseInfo(repo, Object.assign({}, existing, { appId: appId }));
 }
 
+// The release body line "APP_METADATA: {\"appId\":...,\"appName\":...}" names the
+// app a release installs. TBI_METADATA is the legacy name and stays accepted.
+var METADATA_LINE = /(?:APP|TBI)_METADATA:\s*(\{.*\})/;
+
 function parseMetadataFromReleaseBody(body) {
     if (!body || typeof body !== 'string') return { appId: null, appName: null };
-    var m = body.match(/TBI_METADATA:\s*(\{.*\})/);
+    var m = body.match(METADATA_LINE);
     if (!m) return { appId: null, appName: null };
     try {
         var parsed = JSON.parse(m[1]);
@@ -178,7 +182,7 @@ export function fetchLatestReleaseInfo(repo, force) {
             var metadata = parseMetadataFromReleaseBody(data.body || '');
             var out = {
                 latestVersion: data.tag_name ? data.tag_name.replace(/^v/, '') : null,
-                // Don't let a release with no TBI_METADATA erase an appId we
+                // Don't let a release with no metadata line erase an appId we
                 // already learned locally from actually installing the package.
                 appId: metadata.appId || (cached && cached.appId) || null,
                 appName: metadata.appName || (cached && cached.appName) || null,
@@ -215,12 +219,12 @@ export function invalidateReleaseInfoCache() {
 }
 
 // Release bodies built by CI only say "build from commit <sha>" plus our
-// TBI_METADATA line. Lines like that are not notes; what is left is.
+// APP_METADATA / TBI_METADATA line. Lines like that are not notes; what is left is.
 function cleanReleaseNotes(body) {
     if (!body || typeof body !== 'string') return '';
     return body.split(/\r?\n/)
         .filter(function(line) {
-            return line.indexOf('TBI_METADATA') < 0 && !/\b[0-9a-f]{40}\b/.test(line);
+            return !/(?:APP|TBI)_METADATA/.test(line) && !/\b[0-9a-f]{40}\b/.test(line);
         })
         .join('\n')
         .replace(/\n{3,}/g, '\n\n')
