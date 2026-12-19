@@ -71,6 +71,21 @@ someone/else/more-repos.md   # another list: shown nested, removed again if this
 - Repos added by hand, and repos you lock (padlock button), are never removed by a sync. A list that can't be loaded is left untouched.
 - Removing a list removes its unlocked repos and any nested lists with them. The eye button disables syncing for a list without removing anything.
 
+## Release metadata line
+
+An app repo can name its Tizen app in the body of its GitHub release, on one line:
+
+```
+APP_METADATA: {"appId":"krx3dTtSt1.TizenTubeStandalone","appName":"TizenTubeStandalone"}
+```
+
+- `APP_METADATA` is the name; the legacy `TBI_METADATA` is read the same way. Only the latest release is read.
+- `appId` (the full Tizen app ID, `<package ID>.<app name>`) is how Tizen App Manager finds the installed app and its version (`tizen.application.getAppInfo(appId).version`), so the installed version and "update available" show even for apps that were never installed through it.
+- `appName` is optional. It is stored with the release info but not shown anywhere yet.
+- The JSON has to be on the same line. The line is hidden from the release notes shown on the TV.
+- Without the line, the app ID is learned from the package the first time the app is installed through Tizen App Manager. Until then the app shows as not installed.
+- Tizen App Manager up to 2.0.1 only knows `TBI_METADATA`. Keep writing `TBI_METADATA` as long as such versions are around; this repo's own releases still do.
+
 ## Network ports
 
 | Port | Direction | What | Reachable from the network |
