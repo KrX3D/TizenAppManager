@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="https://github.com/KrX3D/TizenAppManager" version="2.0.1" viewmodes="maximized">
+<widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="https://github.com/KrX3D/TizenAppManager" version="2.0.2" viewmodes="maximized">
     <access origin="*" subdomains="true"></access>
     <tizen:application id="krx3dTAM01.TizenAppManager" package="krx3dTAM01" required_version="3.0"/>
     <author href="https://github.com/KrX3D">KrX3D</author>
