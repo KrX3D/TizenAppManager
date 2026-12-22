@@ -97,9 +97,9 @@ Firewall/VLAN rule (e.g. UniFi): allow the phone or PC to reach the TV on TCP 80
 
 ## Browser console
 
-The dashboard at `http://<tv-ip>:8091/remote` has a **Console** page (German UI: **Konsole**, marked beta).
+The dashboard at `http://<tv-ip>:8091/remote` has a **Console** page (German UI: **Konsole**, marked beta). It sends one command to the TV's sdb service and shows the text answer. Quick buttons run `0 applist` and `0 getduid`; arrow up/down brings back earlier commands.
 
-**Labs pages.** Console and **TV Apps** are experimental and hidden from the menu. Click the logo at the top of the dashboard sidebar 7 times within 3 seconds to show them; do it again to hide them. The choice is remembered in that browser only. This only hides the menu entries: the API endpoints below still work for anyone who has the PIN. It sends one command to the TV's sdb service and shows the text answer. Quick buttons run `0 applist` and `0 getduid`; arrow up/down brings back earlier commands.
+**Labs pages.** Console and **TV Apps** are experimental and hidden from the menu. Click the logo at the top of the dashboard sidebar 7 times within 3 seconds to show them; do it again to hide them. The choice is remembered in that browser only. This only hides the menu entries: the API endpoints still work for anyone who has the PIN.
 
 - The TV's sdbd decides what runs. Usually only the `0 <command>` forms are allowed (`0 applist`, `0 getduid`, `0 vd_appuninstall <id>` ...); other commands return an error or nothing.
 - One line, at most 1000 characters. Commands run one at a time; after 60 seconds the answer so far is returned.
