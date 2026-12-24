@@ -47,8 +47,8 @@ jobs:
 
       - name: Install service and UI modules
         run: |
-          (cd client/services/app-manager-service && npm install)
-          (cd client/ui && npm install --force)
+          (cd client/services/app-manager-service && npm ci)
+          (cd client/ui && npm ci --force)
 
       - name: Run tests
         run: node --test test/service/*.test.js test/ui/*.test.mjs
@@ -179,7 +179,7 @@ jobs:
           echo "APP_NAME=$APP_NAME" >> $GITHUB_ENV
       
       - name: Install ldid (required system tool)
-        uses: MOZGIII/install-ldid-action@v1
+        uses: MOZGIII/install-ldid-action@d5ab465f3a66a4d60a59882b935eb30e18e8d043 # v1
         with:
           tag: v2.1.5-procursus7
 
@@ -188,7 +188,7 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y expect zip coreutils
-          npm install
+          npm ci
           npm install -g @vercel/ncc wgt-to-usb "https://github.com/reisxd/tizen.js/tarball/${TIZENJS_REF}" @yao-pkg/pkg
           npm run check:remote
           npm run build
@@ -198,7 +198,7 @@ jobs:
       - name: Build UI
         working-directory: client/ui
         run: |
-          npm install --force
+          npm ci --force
           npm run build
           rm -rf node_modules
 
@@ -241,7 +241,7 @@ jobs:
       - name: Release build results
         # A pull request build must never touch a published release.
         if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
           target_commitish: ${{ github.sha }}
@@ -261,7 +261,7 @@ jobs:
       - name: Release Desktop
         # A pull request build must never touch a published release.
         if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
           target_commitish: ${{ github.sha }}

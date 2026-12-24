@@ -58,10 +58,15 @@ server.listen(0, '127.0.0.1', () => {
             () => { throw new Error('request with a token went through an unchecked certificate'); },
             err => assert.ok(tls.isCertError(err), 'expected a certificate error, got: ' + err.message)
         )
-    )).then(() => check('fetchWithCertFallback retries after a certificate error',
-        tls.fetchWithCertFallback(fetch, strictUrl, noKeepAlive).then(res => assert.strictEqual(res.status, 200))
-    )).then(() => check('fetchWithCertFallback passes other errors through',
-        tls.fetchWithCertFallback(fetch, 'https://127.0.0.1:1/', noKeepAlive).then(
+    )).then(() => check('fetchChecked refuses an unknown certificate',
+        tls.fetchChecked(fetch, strictUrl, noKeepAlive).then(
+            () => { throw new Error('an unknown certificate was accepted'); },
+            err => assert.ok(tls.isCertError(err), 'expected a certificate error, got: ' + err.message)
+        )
+    )).then(() => check('fetchUnchecked accepts it',
+        tls.fetchUnchecked(fetch, strictUrl, noKeepAlive).then(res => assert.strictEqual(res.status, 200))
+    )).then(() => check('a connection error is no certificate error',
+        tls.fetchChecked(fetch, 'https://127.0.0.1:1/', noKeepAlive).then(
             () => { throw new Error('expected a connection error'); },
             err => assert.ok(!tls.isCertError(err), 'unexpected certificate error: ' + err.message)
         )

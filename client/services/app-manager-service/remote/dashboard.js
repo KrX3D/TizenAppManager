@@ -20,6 +20,8 @@ var T = de ? {
   tooBig:'Die Datei ist größer als 200 MB.', notPackage:'Das ist kein .wgt- oder .tpk-Paket.',
   'remote.sent':'An den TV gesendet, Installation startet...', 'remote.needsCertificate':'Samsung-Zertifikat nötig. Am TV anmelden (QR-Code dort), dann erneut versuchen.',
   'remote.notConnectedToTV':'Der PC ist nicht mit dem TV verbunden. Erst in der Desktop-App verbinden.', 'remote.downloadFailed':'Download fehlgeschlagen: ',
+  'remote.certCheckFailed':'Das Zertifikat der Download-Seite konnte nicht geprüft werden. ',
+  certCheckConfirm:'Das Zertifikat der Download-Seite konnte nicht geprüft werden. Die Datei könnte unterwegs verändert worden sein. Trotzdem ohne Prüfung laden und installieren?',
   'remote.uninstalled':'Deinstalliert: ', 'remote.uninstalling':'Deinstalliere: ', 'remote.uninstallFinished':'Deinstallation beendet: ', notRemoved:'App ist noch installiert', noOutput:'Keine Antwort vom TV, Ergebnis unklar', 'remote.sdbTimeout':'Keine Verbindung zum TV-Dienst (sdb) innerhalb von 10 s.', 'remote.uninstallFailed':'Deinstallation fehlgeschlagen: ', 'remote.tokenReceived':'GitHub-Token empfangen',
   'remote.certificateDeleted':'Samsung-Zertifikat gelöscht', 'remote.action.addRepo':'Repo hinzugefügt: ', 'remote.action.removeRepo':'Repo entfernt: ',
   'remote.action.addList':'Liste hinzugefügt: ', 'remote.action.removeList':'Liste entfernt: ', 'remote.action.installRepo':'Installation angefordert',
@@ -27,6 +29,7 @@ var T = de ? {
   'installStatus.fetching':'Paket wird geladen...', 'installStatus.resigning':'Paket wird signiert...', 'installStatus.parsing':'Paket wird geprüft...',
   'installStatus.installing':'Wird auf dem TV installiert...', 'installStatus.installed':'Installation abgeschlossen.', 'installStatus.installFailed':'Installation fehlgeschlagen: ',
   'errors.badPackageId':'Das Paket hat eine ungültige Paket-ID in seiner config.xml und wurde nicht installiert.', 'errors.selfIdChanged':'Dieses Paket hat dieselbe Paket-ID wie Tizen App Manager, aber andere App- oder Dienst-IDs. Die Installation würde die App kaputt machen, deshalb wurde es nicht installiert. Deinstalliere Tizen App Manager zuerst und installiere das Paket neu.', selfUpdateConfirm:'Damit wird Tizen App Manager selbst aktualisiert. Zuerst wird eine Sicherung heruntergeladen (mit Token und Signaturschlüssel, wie unter Sicherung angehakt), dann wird installiert. Weiter?', selfUpdateCancelled:'Nicht installiert.', 'errors.installTimeout':'Die Installation wurde nicht innerhalb von 3 Minuten fertig. Prüfe am TV, ob die App installiert wurde.',
+  'errors.certificateCheck':'Das Zertifikat von GitHub konnte nicht geprüft werden, deshalb wurde nichts installiert. Datum und Uhrzeit des TVs prüfen.', 'errors.notReadable':'Der Ordner oder die Datei konnte nicht gelesen werden.',
   'errors.debuggingNotEnabled':'Keine Verbindung zum SDB-Dienst. Host-PC-IP im Entwicklermodus auf 127.0.0.1 setzen, dann TV neu starten.',
   'errors.unsignedTpk':'Diese .tpk ist nicht signiert und kann nicht installiert werden. Nur unsignierte .wgt-Dateien werden automatisch signiert. Bitte eine signierte .tpk verwenden.', 'errors.signingKeyUnreadable':'Der gespeicherte Signierschlüssel ist beschädigt. Im Browser (/remote, Sicherung) eine Sicherung mit Signierschlüssel wiederherstellen. Es wurde nichts installiert.', 'errors.signingKeyNotSaved':'Der Signierschlüssel konnte nicht gespeichert werden. Prüfe den freien Speicher. Es wurde nichts installiert.', 'remote.signingKeyRestored':'Signierschlüssel wiederhergestellt', signingKey:'Signierschlüssel für unsignierte Apps', exportKey:'Signierschlüssel mitsichern', exportKeyHint:'Mit dem Signierschlüssel signiert der TV unsignierte .wgt-Dateien (unter Tizen 7). Geht er verloren, müssen damit signierte Apps vor einem Update deinstalliert werden. Die Sicherung enthält ihn lesbar, also nicht weitergeben.', badSigningKey:'Der Signierschlüssel in dieser Sicherung ist beschädigt.', signingKeyExists:'Dieser TV hat bereits einen anderen Signierschlüssel. Ersetzen? Apps, die mit dem bisherigen signiert wurden, müssen dann vor einem Update deinstalliert werden.', restoredKeepKey:'Wiederhergestellt. Der Signierschlüssel dieses TVs wurde behalten.',
   'errors.githubRateLimit':'GitHub-Limit erreicht. Ein Token hilft.', 'errors.githubRateLimitWithToken':'GitHub-Limit trotz Token erreicht.', 'errors.githubBadToken':'GitHub hat den Token abgelehnt.',
@@ -76,6 +79,8 @@ var T = de ? {
   tooBig:'The file is larger than 200 MB.', notPackage:'That is not a .wgt or .tpk package.',
   'remote.sent':'Sent to the TV, installation is starting...', 'remote.needsCertificate':'Samsung certificate required. Sign in on the TV (QR code there), then try again.',
   'remote.notConnectedToTV':'This PC is not connected to the TV. Connect in the desktop app first.', 'remote.downloadFailed':'Download failed: ',
+  'remote.certCheckFailed':'The certificate of the download site could not be checked. ',
+  certCheckConfirm:'The certificate of the download site could not be checked. The file may have been changed on the way. Download and install it without the check anyway?',
   'remote.uninstalled':'Uninstalled: ', 'remote.uninstalling':'Uninstalling: ', 'remote.uninstallFinished':'Uninstall finished: ', notRemoved:'App is still installed', noOutput:'No output from the TV, result unknown', 'remote.sdbTimeout':'No connection to the TV service (sdb) within 10 s.', 'remote.uninstallFailed':'Uninstall failed: ', 'remote.tokenReceived':'GitHub token received',
   'remote.certificateDeleted':'Samsung certificate deleted', 'remote.action.addRepo':'Repo added: ', 'remote.action.removeRepo':'Repo removed: ',
   'remote.action.addList':'List added: ', 'remote.action.removeList':'List removed: ', 'remote.action.installRepo':'Install requested',
@@ -83,6 +88,7 @@ var T = de ? {
   'installStatus.fetching':'Downloading package...', 'installStatus.resigning':'Signing package...', 'installStatus.parsing':'Checking package...',
   'installStatus.installing':'Installing on TV...', 'installStatus.installed':'Installation finished.', 'installStatus.installFailed':'Installation failed: ',
   'errors.badPackageId':'The package has an invalid package ID in its config.xml; it was not installed.', 'errors.selfIdChanged':'This package has the same package ID as Tizen App Manager but different app or service IDs. Installing it would break the app, so it was not installed. Uninstall Tizen App Manager first and install the package fresh.', selfUpdateConfirm:'This updates Tizen App Manager itself. A backup is downloaded first (with token and signing key as ticked under Backup), then it installs. Continue?', selfUpdateCancelled:'Not installed.', 'errors.installTimeout':'The installation did not finish within 3 minutes. Check on the TV whether the app was installed.',
+  'errors.certificateCheck':'The certificate of GitHub could not be checked, so nothing was installed. Check the date and time of the TV.', 'errors.notReadable':'The folder or file could not be read.',
   'errors.debuggingNotEnabled':'Cannot connect to the SDB daemon. Set Host PC IP to 127.0.0.1 in Developer Mode, then restart the TV.',
   'errors.unsignedTpk':'This .tpk is not signed and cannot be installed. Only unsigned .wgt files are signed automatically. Please use a signed .tpk.', 'errors.signingKeyUnreadable':'The saved signing key is damaged. Restore a backup that includes the signing key in the browser (/remote, Backup). Nothing was installed.', 'errors.signingKeyNotSaved':'The signing key could not be saved. Check the free storage. Nothing was installed.', 'remote.signingKeyRestored':'Signing key restored', signingKey:'Signing key for unsigned apps', exportKey:'Include the signing key', exportKeyHint:'The TV signs unsigned .wgt files with this key (below Tizen 7). If it is lost, apps signed with it must be uninstalled before an update. The backup contains it in readable form, so do not share the file.', badSigningKey:'The signing key in this backup is damaged.', signingKeyExists:'This TV already has another signing key. Replace it? Apps signed with the current one must then be uninstalled before an update.', restoredKeepKey:'Restored. This TV kept its own signing key.',
   'errors.githubRateLimit':'GitHub limit reached. A token helps.', 'errors.githubRateLimitWithToken':'GitHub limit reached even with the token.', 'errors.githubBadToken':'GitHub rejected the token.',
@@ -328,8 +334,8 @@ function setupDrop(zone) {
 setupDrop(el('drop')); setupDrop(el('ovDrop'));
 el('file').onchange = function () { if (this.files[0]) uploadFile(this.files[0]); this.value = ''; };
 
-el('urlInstall').onclick = function () { installUrl(false); };
-function installUrl(confirmSelf) {
+el('urlInstall').onclick = function () { installUrl(false, false); };
+function installUrl(confirmSelf, skipCertCheck) {
   var url = el('urlInput').value.trim(), out = el('installStatus');
   watch(-1);
   var gh = /^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/releases(?:\/tag\/([^\/?#]+))?)?\/?(?:[?#].*)?$/i.exec(url);
@@ -343,9 +349,13 @@ function installUrl(confirmSelf) {
   }
   if (!/^https?:\/\//i.test(url)) return setText(out, T.badUrl, 'err');
   setText(out, tx('installStatus.fetching'), '');
-  postJson('/remote/api/install-url', { url: url, confirmSelf: confirmSelf }, function (status, res) {
+  postJson('/remote/api/install-url', { url: url, confirmSelf: confirmSelf, skipCertCheck: skipCertCheck }, function (status, res) {
     if (status === 200 && res.ok) { watch(res.seq); setText(out, T['remote.sent'], ''); }
-    else if (status === 409 && res.code === 'selfUpdateConfirm') confirmSelfUpdate(res, [out], function () { installUrl(true); });
+    else if (status === 409 && res.code === 'selfUpdateConfirm') confirmSelfUpdate(res, [out], function () { installUrl(true, skipCertCheck); });
+    else if (status === 409 && res.code === 'certCheckFailed') {
+      if (confirm(T.certCheckConfirm + '\n' + url + '\n' + res.error)) installUrl(confirmSelf, true);
+      else setText(out, T['remote.certCheckFailed'], 'err');
+    }
     else setText(out, res.code === 'downloadFailed' ? T['remote.downloadFailed'] + res.error : errText(res, status), 'err');
   });
 }
