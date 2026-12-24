@@ -34,6 +34,7 @@ module.exports.onStart = function () {
     const { SELF, isSelfPackage, checkSelfUpdate } = require('./utils/selfIdentity.js');
     const { findInstallFailure, parseUninstallOutput } = require('./utils/shellOutput.js');
     const { Connection, Events } = require('./utils/wsCommunication.js');
+    const { isLoopback, isAllowedLocalRequest, createWebSocketServer } = require('./utils/requestGuard.js');
     const { homedir, networkInterfaces, tmpdir } = require('os');
     const { execSync } = require('child_process');
     const AccessInfoHTMLPage = require('./utils/HTMLPage.js');
@@ -50,6 +51,7 @@ module.exports.onStart = function () {
     let WebSocket;
     let adbClient;
     let wsClient = null;
+    let uiOrigin = null;
     let canConnectToDevice = null;
     let isConnected = false;
     if (process.version === 'v4.4.3') {
@@ -65,9 +67,6 @@ module.exports.onStart = function () {
     // install packages. Only the TV itself (or the PC running the desktop
     // build) gets anything else. Every action from the network needs the PIN
     // shown on the TV (also in its QR code); wrong PINs are throttled.
-    function isLoopback(addr) {
-        return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
-    }
     const REMOTE_PIN = String(Math.floor(100000 + Math.random() * 900000));
     const GITHUB_TOKEN_PATH = '/github-token';
     const REMOTE_PATH = '/remote';
@@ -76,7 +75,11 @@ module.exports.onStart = function () {
         return path === GITHUB_TOKEN_PATH || path === REMOTE_PATH || path.indexOf(REMOTE_PATH + '/') === 0;
     }
     app.use((req, res, next) => {
-        if (isLoopback(req.socket.remoteAddress) || isRemotePath(req.path)) return next();
+        if (isLoopback(req.socket.remoteAddress)) {
+            if (isAllowedLocalRequest(req)) return next();
+            return res.status(403).send('Requests from other websites are not allowed.');
+        }
+        if (isRemotePath(req.path)) return next();
         res.status(403).send('Only the browser pages (/remote) are reachable from the network.');
     });
 
@@ -214,6 +217,7 @@ module.exports.onStart = function () {
         } catch (_) {}
         res.json({
             uiOpen: !!wsClient,
+            uiOrigin,
             status: remoteStatus,
             activity: activity.slice(-50),
             tv: {
@@ -478,10 +482,7 @@ module.exports.onStart = function () {
             require('./utils/openBrowser.js').openBrowser('http://localhost:8091/ui/dist/index.html');
         });
     }
-    const wsServer = new WebSocket.Server({
-        server: httpServer,
-        verifyClient: (info) => isLoopback(info.req.socket.remoteAddress)
-    });
+    const wsServer = createWebSocketServer(WebSocket, httpServer);
 
     function checkCanConnectToDevice() {
         fetch('http://127.0.0.1:8001/api/v2/').then(res => res.json())
@@ -556,7 +557,8 @@ module.exports.onStart = function () {
         return fetchWithCertFallbackFor(fetch, url, options);
     }
 
-    wsServer.on('connection', (ws) => {
+    wsServer.on('connection', (ws, req) => {
+        uiOrigin = req.headers.origin || 'none';
         const wsConn = new Connection(ws);
         const rawSend = wsConn.send.bind(wsConn);
         wsConn.send = (data) => {
