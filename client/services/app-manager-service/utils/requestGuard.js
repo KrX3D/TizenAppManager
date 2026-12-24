@@ -23,6 +23,16 @@ function isAllowedLocalRequest(req) {
     return hasLocalHost(req) && (!origin || LOCAL_ORIGIN_RE.test(origin));
 }
 
+// Port 4794: the Samsung sign-in of the desktop build sends its answer as a
+// form from samsung.com to localhost. "null" is allowed because browsers send
+// it for such a form after a redirect or with a strict referrer policy.
+const SAMSUNG_ORIGIN_RE = /^https:\/\/([\w-]+\.)*samsung\.com$/i;
+function isAllowedCertificateRequest(req) {
+    const origin = req.headers.origin;
+    return isAllowedLocalRequest(req) ||
+        (hasLocalHost(req) && (origin === 'null' || SAMSUNG_ORIGIN_RE.test(origin)));
+}
+
 // The TV app is no website: its Origin is not http(s), and which value it is
 // ("file://", "null", none) depends on the TV. So only websites are refused.
 // "null" stays open for sandboxed pages until the TVs' values are known.
@@ -45,4 +55,4 @@ function createWebSocketServer(WebSocket, httpServer) {
     return wsServer;
 }
 
-module.exports = { isLoopback, isAllowedLocalRequest, createWebSocketServer };
+module.exports = { isLoopback, isAllowedLocalRequest, isAllowedCertificateRequest, createWebSocketServer };

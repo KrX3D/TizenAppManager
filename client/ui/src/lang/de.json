@@ -33,6 +33,7 @@
         "resigningRequiredPCDesc": "Ab Tizen 7 müssen alle Pakete mit einem Samsung-Zertifikat neu signiert werden.\nBitte klicke auf die Schaltfläche unten, um dich bei deinem Samsung-Konto anzumelden.",
         "resigningRequiredOpenAuthButton": "Bei Samsung-Konto anmelden",
         "resigningRequiredAccessInfo": "Nach dem Kopieren der JSON-Antwort gehe zu http://{{ip}}:4794, füge sie in das Eingabefeld ein und klicke auf \"Submit\".",
+        "resigningPin": "PIN für diese Seite: {{pin}}",
         "resigningDeviceSameNetwork": "Stelle sicher, dass dein Gerät im gleichen Netzwerk wie dein Fernseher ist."
     },
     "installer": {

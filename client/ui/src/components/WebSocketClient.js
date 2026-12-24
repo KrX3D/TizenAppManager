@@ -53,7 +53,7 @@ class Client {
                 const requiresResigning = payload.response === 2;
                 if (requiresResigning) {
                     onInstallFatal(i18next.t('queue.needsCertificate'));
-                    this.context.dispatch({ type: 'SET_QR_CODE', payload: true });
+                    this.context.dispatch({ type: 'SET_QR_CODE', payload: { pin: payload.pin } });
                 } else if (payload.response === 0) {
                     if (payload.packageInfo?.appId && this.lastInstallUrl && this.lastInstallUrl !== APP_REPO) {
                         recordInstalledAppId(this.lastInstallUrl, payload.packageInfo.appId);

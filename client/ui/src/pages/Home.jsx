@@ -135,6 +135,7 @@ export default function Home() {
                         <p className="text-xl mb-4 whitespace-pre">{t('resigning.resigningRequiredDesc')}</p>
                         <img src={SignInQrCode} alt="Sign In QR Code" className="mt-2 w-80 h-80 max-w-full max-h-[60vw] object-contain mx-auto border-8 rounded-lg" />
                         <p className="mt-4 text-lg">{t('resigning.resigningRequiredAccessInfo', { ip: webapis.network.getIp() })}</p>
+                        <p className="mt-4 text-3xl font-bold">{t('resigning.resigningPin', { pin: context.state.sharedData.qrCodeShow.pin })}</p>
                         <p className="mt-4 text-lg">{t('resigning.resigningDeviceSameNetwork')}</p>
                     </div>
                 </div>

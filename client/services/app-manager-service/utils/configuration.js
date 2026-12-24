@@ -5,6 +5,7 @@ const {
     readFileSync,
     writeFileSync,
     unlinkSync,
+    renameSync,
     mkdirSync,
     openSync,
     closeSync,
@@ -48,10 +49,22 @@ function readConfig() {
 function writeConfig(config) {
     ensureShareDir();
 
+    // Holds a private key and its password: readable by this app only.
     writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 4), {
         encoding: "utf8",
-        mode: 0o666
+        mode: 0o600
     });
+    // "mode" only counts for a new file.
+    try { chmodSync(CONFIG_PATH, 0o600); } catch (_) {}
+}
+
+// Apps signed with a certificate can only be updated with the same one, so
+// the old file is kept as .bak when a new certificate replaces it.
+function backupConfig() {
+    if (!readConfig().authorCert) return;
+    const backupPath = CONFIG_PATH + ".bak";
+    writeFileSync(backupPath + ".tmp", readFileSync(CONFIG_PATH), { mode: 0o600 });
+    renameSync(backupPath + ".tmp", backupPath);
 }
 
 function canActuallyWriteConfig() {
@@ -95,7 +108,7 @@ function tryFixConfigPermissions() {
 
         // This may help on normal Unix permissions,
         // but won't bypass Tizen ownership/security labeling.
-        chmodSync(CONFIG_PATH, 0o666);
+        chmodSync(CONFIG_PATH, 0o600);
 
         return {
             success: canActuallyWriteConfig(),
@@ -130,6 +143,7 @@ module.exports = {
     CONFIG_PATH,
     readConfig,
     writeConfig,
+    backupConfig,
     deleteConfig,
     canActuallyWriteConfig,
     canActuallyDeleteConfig,
