@@ -9,7 +9,11 @@ on:
   push:
     branches:
       - main
+  # Also started by update-packages.yaml for its branch.
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   source-rules:
@@ -47,7 +51,7 @@ jobs:
         run: node .github/scripts/check-identity.js
 
   service-node4:
-    name: Service bundle parses on Node 4.4.3
+    name: Service bundle runs on Node 4.4.3
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -80,3 +84,36 @@ jobs:
         run: |
           "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-signing.js \
             client/services/app-manager-service/transpiled
+
+      - name: Start the service with Node 4.4.3
+        run: |
+          "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-start.js \
+            client/services/app-manager-service/dist/index.js
+
+  tests-and-ui:
+    name: Unit tests, UI build for Chrome 47
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install service and UI modules
+        run: |
+          (cd client/services/app-manager-service && npm ci --no-audit --no-fund)
+          (cd client/ui && npm ci --force --no-audit --no-fund)
+
+      - name: Run tests
+        run: node --test test/service/*.test.js test/ui/*.test.mjs
+
+      - name: Build UI
+        working-directory: client/ui
+        run: npm run build
+
+      # The TVs load the -legacy files.
+      - name: Check the UI files for Chrome 47
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tv-checks" --no-save --no-audit --no-fund acorn@8
+          NODE_PATH="$RUNNER_TEMP/tv-checks/node_modules" node .github/scripts/check-chrome47-syntax.js client/ui/dist/assets/*-legacy*.js
