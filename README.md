@@ -143,11 +143,19 @@ Privileges are declared in `client/config.xml`. The ones the newer features need
 `.github/workflows/tv-runtime-checks.yaml` runs on every PR and push to `main` and fails when a change would break the TVs:
 
 - `remote/dashboard.js` (the `/remote` page script) and the inline scripts of `/github-token` parse as ES5 (Chrome 47); `remote/dashboard.html` has no inline scripts.
-- The built service bundle (`dist/index.js`) compiles on Node 4.4.3 (Tizen 5.5). This checks syntax only, not runtime APIs such as `Buffer.from`.
+- The built service bundle (`dist/index.js`) compiles on Node 4.4.3 (Tizen 5.5). This checks syntax only.
+- The bundle starts on Node 4.4.3 and answers a request, so a package that needs a newer runtime function fails here.
 - Signing an unsigned `.wgt` really runs on Node 4.4.3, including creating the key.
 - `client/ui/src/lang/en.json` and `de.json` have the same keys.
+- The unit tests pass and the built UI only uses syntax Chrome 47 knows.
 
 Run the source checks locally with `npm install --prefix /tmp/tv-checks acorn@8` and `NODE_PATH=/tmp/tv-checks/node_modules node .github/scripts/check-tv-rules.js`.
+
+## Package updates
+
+`.github/workflows/update-packages.yaml` runs every Monday (or by hand under Actions > Update npm packages > Run workflow). It updates both `package-lock.json` files within the version ranges of `package.json`, opens a pull request, closes the one from an earlier week, and starts the TV runtime checks for it. Versions younger than 7 days are left out. Merging is up to you and publishes a release.
+
+Not updated automatically: new major versions, `tizen` (pinned to a commit) and `ws-old`. `ws-old` has to stay on `ws` 4.x, because 5.2.10 does not load on Node 4.4.3.
 
 ## CI secrets
 

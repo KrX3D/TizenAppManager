@@ -1,0 +1,84 @@
+name: Update npm packages
+
+# Once a week: moves both package-lock.json files to the newest versions that
+# package.json allows (no new major versions) and opens a pull request, which
+# replaces the one from an earlier week. Merging stays manual, because a merge
+# to main publishes a release.
+#
+# Not Dependabot: ws-old/ws-new are npm aliases, the Babel packages only work
+# when they are updated together, and the UI has a peer dependency conflict
+# that needs --force.
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+concurrency: update-packages
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      # Only the lock files are written; no package code runs in this job,
+      # which has write access. Versions younger than 7 days are left out, so
+      # a hijacked package has time to be noticed. npm 10 writes a UI lock
+      # file that "npm ci" refuses, so npm 11 is used.
+      - name: Update lock files
+        run: |
+          BEFORE=$(date -u -d '7 days ago' +%F)
+          for dir in client/services/app-manager-service client/ui; do
+            (cd "$dir" && npx --yes npm@11 update --package-lock-only --ignore-scripts --no-audit --no-fund --force --before="$BEFORE")
+          done
+
+      - name: Describe the changes
+        run: |
+          {
+            echo "Weekly npm update within the version ranges of package.json."
+            echo
+            echo "The \"TV runtime checks\" run for this branch starts the service on Node 4.4.3 (Tizen 5.5) and builds the UI. Merge only when it is green; merging publishes a release."
+            for dir in client/services/app-manager-service client/ui; do
+              echo
+              echo "**$dir**: known advisories left (without dev packages)"
+              echo '```'
+              (cd "$dir" && npm audit --omit=dev --package-lock-only 2>&1 | grep -E '^[@a-z].* [<>=]|vulnerabilit' || true)
+              echo '```'
+            done
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: chore/npm-updates-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if git diff --quiet; then
+            echo "Everything is up to date."
+            exit 0
+          fi
+          OLD=$(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository == false and (.headRefName | startswith("chore/npm-updates-"))) | .number')
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git switch -c "$BRANCH"
+          git commit -am "chore: update npm packages"
+          git push origin "$BRANCH"
+          URL=$(gh pr create --base main --head "$BRANCH" --title "chore: update npm packages" --body-file "$RUNNER_TEMP/body.md")
+          echo "$URL" >> "$GITHUB_STEP_SUMMARY"
+          for number in $OLD; do
+            gh pr close "$number" --delete-branch --comment "Replaced by $URL"
+          done
+          # A push with the workflow token starts no pull request checks.
+          gh workflow run tv-runtime-checks.yaml --ref "$BRANCH"
