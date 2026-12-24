@@ -13,6 +13,8 @@
         "githubBadToken": "GitHub hat den gespeicherten Token abgelehnt (abgelaufen, widerrufen oder falsch). Ersetze oder entferne ihn auf dem Startbildschirm (GitHub-Token).",
         "badPackageId": "Das Paket hat eine ungültige Paket-ID in seiner config.xml und wurde nicht installiert.",
         "selfIdChanged": "Dieses Paket hat dieselbe Paket-ID wie Tizen App Manager, aber andere App- oder Dienst-IDs. Die Installation würde die App kaputt machen, deshalb wurde es nicht installiert. Deinstalliere Tizen App Manager zuerst und installiere das Paket neu.",
+        "certificateCheck": "Das Zertifikat von {{host}} konnte nicht geprüft werden, deshalb wurde nichts installiert. Prüfe Datum und Uhrzeit des TVs.",
+        "notReadable": "Der Ordner oder die Datei konnte nicht gelesen werden. Wurde der USB-Stick entfernt?",
         "installTimeout": "Die Installation wurde nicht innerhalb von 3 Minuten fertig. Prüfe am TV, ob die App installiert wurde."
     },
     "remote": {

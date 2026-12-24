@@ -1,6 +1,6 @@
 const fetch = require('node-fetch');
 const crypto = require('crypto');
-const { fetchWithCertFallback } = require('./tls.js');
+const { fetchChecked, fetchUnchecked, isCertError } = require('./tls.js');
 
 // Turns a failed GitHub API response into an Error carrying an i18n key the UI
 // can show, so a rate limit or a bad token says so instead of "Forbidden".
@@ -27,11 +27,9 @@ function fetchRelease(repo, tag, token) {
         : `https://api.github.com/repos/${repo}/releases/latest`;
     const headers = { 'User-Agent': 'TizenAppManager' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
-    // The token is only ever sent with certificate checks on. Without a
-    // token nothing secret goes out, so a certificate error may fall back
-    // like the downloads do.
-    const request = token ? fetch(url, { headers }) : fetchWithCertFallback(fetch, url, { headers });
-    return request
+    // Always checked: the answer holds the checksum of the download.
+    return fetchChecked(fetch, url, { headers })
+        .catch(err => { throw certificateError(err, 'api.github.com'); })
         .then(response => {
             if (!response.ok) {
                 throw gitHubError(response, !!token);
@@ -40,15 +38,35 @@ function fetchRelease(repo, tag, token) {
         });
 }
 
+// Gives a certificate error an i18n key; other errors stay as they are.
+function certificateError(err, host) {
+    if (isCertError(err)) {
+        err.i18nKey = 'errors.certificateCheck';
+        err.i18nArgs = { host };
+    }
+    return err;
+}
+
+const SHA256_DIGEST_RE = /^sha256:([0-9a-f]{64})$/i;
+
+// After a certificate error the download may only go on unchecked when its
+// digest is known, because verifyAsset() then catches a changed file.
+function fetchAsset(asset) {
+    const url = asset.browser_download_url;
+    return fetchChecked(fetch, url).catch(err => {
+        if (isCertError(err) && SHA256_DIGEST_RE.test(asset.digest || '')) return fetchUnchecked(fetch, url);
+        throw certificateError(err, 'github.com');
+    });
+}
+
 // Checks a downloaded release asset against the size and sha256 digest the
-// GitHub API reports for it. Downloads may fall back to relaxed TLS, so this
-// catches broken or swapped files before they get installed. Assets uploaded
-// before GitHub added "digest" (mid 2025) only get the size check.
+// GitHub API reports for it. Assets uploaded before GitHub added "digest"
+// (mid 2025) only get the size check.
 function verifyAsset(buffer, asset) {
     if (typeof asset.size === 'number' && buffer.length !== asset.size) {
         throw new Error(`Downloaded ${asset.name} has ${buffer.length} bytes, GitHub lists ${asset.size}. The download is broken or was changed.`);
     }
-    const match = /^sha256:([0-9a-f]{64})$/i.exec(asset.digest || '');
+    const match = SHA256_DIGEST_RE.exec(asset.digest || '');
     if (!match) return;
     const actual = crypto.createHash('sha256').update(buffer).digest('hex');
     if (actual !== match[1].toLowerCase()) {
@@ -58,5 +76,6 @@ function verifyAsset(buffer, asset) {
 
 module.exports = {
     fetchRelease,
+    fetchAsset,
     verifyAsset
 };

@@ -1,6 +1,8 @@
 "use strict";
 
 const https = require('https');
+const { readFileSync } = require('fs');
+const { join } = require('path');
 
 // Hosts whose certificates are not checked. svdca.samsungqbe.com had an
 // expired certificate Samsung never fixed, and the Samsung certificate flow
@@ -36,22 +38,32 @@ function isCertError(err) {
     return /certificate|unable to get local issuer|self signed|unable to verify/i.test(msg);
 }
 
-// Tries a normal, checked request first and only retries without certificate
-// checks when the first attempt failed on the certificate. Use it only for
-// requests that carry no secrets.
-function fetchWithCertFallback(fetch, url, options) {
-    return fetch(url, options).catch(err => {
-        if (!isCertError(err)) throw err;
-        console.warn('[TLS fallback] Retrying with relaxed certificate validation for:', url);
-        return fetch(url, Object.assign({}, options, {
-            agent: new https.Agent({ rejectUnauthorized: false })
-        }));
-    });
+// The TVs' Node versions (4.4.3 and 12.16.3) do not know newer roots such as
+// ISRG Root X1, which GitHub's download hosts use, so current ones are shipped.
+const ROOT_CERTS = readFileSync(join(__dirname, '../root-certs/roots.pem'), 'utf8')
+    .match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g);
+
+// node-fetch asks this again for every redirect.
+function agentFor(tlsOptions) {
+    const agent = new https.Agent(tlsOptions);
+    return url => url.protocol === 'https:' ? agent : undefined;
+}
+
+function fetchChecked(fetch, url, options) {
+    return fetch(url, Object.assign({}, options, { agent: agentFor({ ca: ROOT_CERTS }) }));
+}
+
+// Without certificate checks: only for downloads that are verified in another
+// way, or after the user agreed. Never with secrets.
+function fetchUnchecked(fetch, url, options) {
+    console.warn('[TLS] Certificate not checked for:', url);
+    return fetch(url, Object.assign({}, options, { agent: agentFor({ rejectUnauthorized: false }) }));
 }
 
 module.exports = {
     RELAXED_HOSTS,
     scopeCertBypassToHosts,
     isCertError,
-    fetchWithCertFallback
+    fetchChecked,
+    fetchUnchecked
 };

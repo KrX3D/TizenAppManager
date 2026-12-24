@@ -4,9 +4,8 @@ require('./utils/bufferFrom.js');
 
 const isTV = typeof tizen !== 'undefined';
 // Certificate checks stay on for the whole process. Only the Samsung
-// certificate hosts skip them (see utils/tls.js), and downloads retry
-// without them after a certificate error.
-const { RELAXED_HOSTS, scopeCertBypassToHosts, fetchWithCertFallback: fetchWithCertFallbackFor } = require('./utils/tls.js');
+// certificate hosts and downloads the user agreed to skip them (utils/tls.js).
+const { RELAXED_HOSTS, scopeCertBypassToHosts, isCertError, fetchChecked, fetchUnchecked } = require('./utils/tls.js');
 scopeCertBypassToHosts(RELAXED_HOSTS);
 
 // To remove the DeprecationWarning displayed.
@@ -23,7 +22,7 @@ module.exports.onStart = function () {
         deleteConfig,
         tryFixConfigPermissions
     } = require('./utils/configuration.js');
-    const { fetchRelease, verifyAsset } = require('./utils/GitHubAPI.js');
+    const { fetchRelease, fetchAsset, verifyAsset } = require('./utils/GitHubAPI.js');
     const { createSamsungCertificate, resignPackage } = require('./utils/SamsungCertificateCreation.js');
     const { SigningMode, inspectPackage, chooseSigningMode } = require('./utils/packageSigning.js');
     const { hasSigningKey, readSigningKey, restoreSigningKey, getLocalCertificates } = require('./utils/localSigningKey.js');
@@ -67,7 +66,7 @@ module.exports.onStart = function () {
     // install packages. Only the TV itself (or the PC running the desktop
     // build) gets anything else. Every action from the network needs the PIN
     // shown on the TV (also in its QR code); wrong PINs are throttled.
-    const REMOTE_PIN = String(Math.floor(100000 + Math.random() * 900000));
+    const REMOTE_PIN = String(100000 + require('crypto').randomBytes(4).readUInt32BE(0) % 900000);
     const GITHUB_TOKEN_PATH = '/github-token';
     const REMOTE_PATH = '/remote';
     const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
@@ -172,7 +171,9 @@ module.exports.onStart = function () {
 
     if (!isTV) {
         console.log('Open up http://localhost:8091/ui/dist/index.html to access Tizen App Manager.');
-        app.use(express.static(clientRoot()));
+        // Its own check: "/remote/../" passes the path check above.
+        const serveClient = express.static(clientRoot());
+        app.use((req, res, next) => isLoopback(req.socket.remoteAddress) ? serveClient(req, res, next) : next());
     }
 
     app.get('/ui/dist/index.html/desktop', (_, res) => {
@@ -317,13 +318,20 @@ module.exports.onStart = function () {
         if (!/^https?:\/\/[^\s]+$/i.test(url)) return res.status(400).json({ code: 'badUrl', error: 'Enter an http(s) link.' });
         const name = decodeURIComponent(url.split('?')[0].split('/').pop() || 'package').replace(/[^\w.\- ()]/g, '_').slice(0, 100);
         setRemoteStatus({ kind: 'progress', key: 'installStatus.fetching' });
-        fetchWithCertFallback(url, { size: MAX_UPLOAD_BYTES })
+        // Nothing else proves that a linked file is the right one, so after a
+        // certificate error the page asks the user first (skipCertCheck).
+        const fetchLink = req.body.skipCertCheck === true ? fetchUnchecked : fetchChecked;
+        fetchLink(fetch, url, { size: MAX_UPLOAD_BYTES })
             .then(r => {
                 if (!r.ok) throw new Error(`HTTP ${r.status} ${r.statusText}`);
                 return r.buffer();
             })
             .then(buffer => storeUploadAndInstall(buffer, name, res, !!(req.body && req.body.confirmSelf)))
             .catch(err => {
+                if (isCertError(err)) {
+                    setRemoteStatus({ kind: 'error', key: 'remote.certCheckFailed', args: { line: err.message } });
+                    return res.status(409).json({ code: 'certCheckFailed', error: err.message });
+                }
                 setRemoteStatus({ kind: 'error', key: 'remote.downloadFailed', args: { line: err.message } });
                 res.status(502).json({ code: 'downloadFailed', error: err.message });
             });
@@ -553,10 +561,6 @@ module.exports.onStart = function () {
         mkdirSync(targetDir);
     }
 
-    function fetchWithCertFallback(url, options) {
-        return fetchWithCertFallbackFor(fetch, url, options);
-    }
-
     wsServer.on('connection', (ws, req) => {
         uiOrigin = req.headers.origin || 'none';
         const wsConn = new Connection(ws);
@@ -709,7 +713,7 @@ module.exports.onStart = function () {
                             .then(release => {
                                 const asset = release.assets.find(a => a.name.endsWith('.wgt') || a.name.endsWith('.tpk'));
                                 if (!asset) throw new Error(`No .wgt/.tpk asset found in ${payload.tag ? `release ${payload.tag}` : 'latest release'}.`);
-                                fetchWithCertFallback(asset.browser_download_url)
+                                fetchAsset(asset)
                                     .then(res => {
                                         if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
                                         return res.buffer();
@@ -719,6 +723,7 @@ module.exports.onStart = function () {
                                         resignOrInstall(buffer);
                                     })
                                     .catch(err => {
+                                        if (err.i18nKey) return wsConn.send(wsConn.Event(Events.Error, { key: err.i18nKey, args: err.i18nArgs || {} }));
                                         wsConn.send(wsConn.Event(Events.Error, `Error fetching release asset: ${err.message}`));
                                     });
                             }).catch(err => {
@@ -729,7 +734,12 @@ module.exports.onStart = function () {
                                 wsConn.send(wsConn.Event(Events.Error, `Error fetching GitHub release: ${err.message}`));
                             });
                     } else {
-                        const fileBuffer = readFileSync(payload.url);
+                        let fileBuffer;
+                        try {
+                            fileBuffer = readFileSync(payload.url);
+                        } catch (_) {
+                            return wsConn.send(wsConn.Event(Events.Error, 'errors.notReadable'));
+                        }
                         resignOrInstall(fileBuffer);
                     }
                     break;
@@ -749,7 +759,12 @@ module.exports.onStart = function () {
                 }
 
                 case Events.NavigateDirectory: {
-                    const directory = readdirSync(payload);
+                    let directory;
+                    try {
+                        directory = readdirSync(payload);
+                    } catch (_) {
+                        return wsConn.send(wsConn.Event(Events.Error, 'errors.notReadable'));
+                    }
                     const metadata = [{
                         name: 'Go up one directory',
                         path: payload !== '/media' ? join(payload, '..') : '/media',
