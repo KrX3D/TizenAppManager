@@ -1,4 +1,4 @@
-const fetch = require('node-fetch');
+const fetch = require('./fetch.js');
 const crypto = require('crypto');
 const { fetchWithCertFallback } = require('./tls.js');
 

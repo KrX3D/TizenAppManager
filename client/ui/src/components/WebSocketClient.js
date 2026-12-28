@@ -32,6 +32,9 @@ function errorText(payload) {
     return i18next.t(payload);
 }
 
+// Sent when the user starts something new, so the last error no longer applies.
+const CLEARS_ERROR = [Events.InstallPackage, Events.InstallFile, Events.ConnectToTV];
+
 class Client {
     constructor(context) {
         this.context = context;
@@ -143,6 +146,9 @@ class Client {
     }
 
     send(data) {
+        if (CLEARS_ERROR.includes(data.type)) {
+            this.context.dispatch({ type: 'SET_ERROR', payload: { message: null, disappear: false } });
+        }
         if (data.type === Events.InstallPackage) {
             this.lastInstallUrl = data.payload?.url;
             const token = getGitHubToken();
