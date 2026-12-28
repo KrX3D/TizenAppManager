@@ -49,12 +49,13 @@ for (const lib of ['ws-old', 'ws-new']) {
         });
 
         it('accepts the app', async () => {
-            for (const origin of ['', 'Origin: file://\r\n', 'Origin: null\r\n', 'Origin: http://localhost:8091\r\n']) {
+            for (const origin of ['', 'Origin: file://\r\n', 'Origin: http://localhost:8091\r\n']) {
                 assert.match(await upgrade(origin), /^HTTP\/1\.1 101 /, origin);
             }
         });
-        it('refuses other websites and foreign host names', async () => {
+        it('refuses other websites, sandboxed pages and foreign host names', async () => {
             assert.equal(await upgrade('Origin: https://evil.example\r\n'), '');
+            assert.equal(await upgrade('Origin: null\r\n'), '');
             assert.equal(await upgrade('', 'evil.example:8091'), '');
         });
         // Node 4.4.3 drops headers past a limit, so the Upgrade header can be
