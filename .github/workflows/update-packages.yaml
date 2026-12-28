@@ -1,6 +1,6 @@
 name: Update npm packages
 
-# Once a week: moves both package-lock.json files to the newest versions that
+# Once a week: updates the shipped root certificates and moves both package-lock.json files to the newest versions that
 # package.json allows (no new major versions) and opens a pull request, which
 # replaces the one from an earlier week. Merging stays manual, because a merge
 # to main publishes a release.
@@ -30,7 +30,8 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
+          check-latest: true
 
       # Only the lock files are written; no package code runs in this job,
       # which has write access. Versions younger than 7 days are left out, so
@@ -43,10 +44,14 @@ jobs:
             (cd "$dir" && npx --yes npm@11 update --package-lock-only --ignore-scripts --no-audit --no-fund --force --before="$BEFORE")
           done
 
+      # Node carries Mozilla's current list. See root-certs/README.md.
+      - name: Update root certificates
+        run: node .github/scripts/update-root-certs.js
+
       - name: Describe the changes
         run: |
           {
-            echo "Weekly npm update within the version ranges of package.json."
+            echo "Weekly npm update within the version ranges of package.json, and the root certificates of the newest Node 24."
             echo
             echo "The \"TV runtime checks\" run for this branch starts the service on Node 4.4.3 (Tizen 5.5) and builds the UI. Merge only when it is green; merging publishes a release."
             for dir in client/services/app-manager-service client/ui; do

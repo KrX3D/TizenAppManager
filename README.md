@@ -95,6 +95,8 @@ APP_METADATA: {"appId":"krx3dTtSt1.TizenTubeStandalone","appName":"TizenTubeStan
 
 Firewall/VLAN rule (e.g. UniFi): allow the phone or PC to reach the TV on TCP 8091 for the browser pages, and on 4794 to resign. Nothing else is needed.
 
+**Downloads** are checked against the shipped root certificates (`client/services/app-manager-service/root-certs`), because the TVs' own are outdated. After a certificate error a release file is only accepted when its sha256 digest from GitHub matches; for a direct link the dashboard asks before it goes on without the check.
+
 ## Browser console
 
 The dashboard at `http://<tv-ip>:8091/remote` has a **Console** page (German UI: **Konsole**, marked beta). It sends one command to the TV's sdb service and shows the text answer. Quick buttons run `0 applist` and `0 getduid`; arrow up/down brings back earlier commands.

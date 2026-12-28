@@ -85,6 +85,10 @@ jobs:
           "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-signing.js \
             client/services/app-manager-service/transpiled
 
+      - name: Test the certificate checks with Node 4.4.3
+        run: |
+          "$RUNNER_TEMP/node4/bin/node" client/services/app-manager-service/transpiled/test/tls.test.js
+
       - name: Start the service with Node 4.4.3
         run: |
           "$RUNNER_TEMP/node4/bin/node" .github/scripts/check-node4-start.js \
