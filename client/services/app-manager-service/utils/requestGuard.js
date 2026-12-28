@@ -33,13 +33,12 @@ function isAllowedCertificateRequest(req) {
         (hasLocalHost(req) && (origin === 'null' || SAMSUNG_ORIGIN_RE.test(origin)));
 }
 
-// The TV app is no website: its Origin is not http(s), and which value it is
-// ("file://", "null", none) depends on the TV. So only websites are refused.
-// "null" stays open for sandboxed pages until the TVs' values are known.
+// The TV app sends "file://"; our own tools send no Origin. "null" is refused
+// because sandboxed pages of any website send it.
 function isAllowedUpgrade(req) {
     const origin = String(req.headers.origin || '');
     return isLoopback(req.socket.remoteAddress) && hasLocalHost(req) &&
-        (!/^https?:/i.test(origin) || LOCAL_ORIGIN_RE.test(origin));
+        (!origin || origin === 'file://' || LOCAL_ORIGIN_RE.test(origin));
 }
 
 // The check runs before the ws library sees the request: ws 4 (Node 4.4.3)
