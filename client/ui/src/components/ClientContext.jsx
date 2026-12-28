@@ -84,7 +84,8 @@ function reducer(state, action) {
         case 'SET_STATE':
             return { ...state, sharedData: { ...state.sharedData, state: action.payload } };
         case 'SET_ERROR':
-            return { ...state, sharedData: { ...state.sharedData, error: action.payload } };
+            // Also drops the install step, which would otherwise stay on e.g. "downloading".
+            return { ...state, sharedData: { ...state.sharedData, error: action.payload, state: null } };
         case 'SET_DIRECTORY':
             return { ...state, sharedData: { ...state.sharedData, directory: action.payload } };
         case 'SET_QR_CODE':

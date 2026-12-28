@@ -14,7 +14,7 @@ process.removeAllListeners('warning');
 module.exports.onStart = function () {
     console.log('Service started');
     const express = require('express');
-    const fetch = require('node-fetch');
+    const fetch = require('./utils/fetch.js');
     const adbhost = require('adbhost');
     const {
         readConfig,
