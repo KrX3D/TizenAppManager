@@ -20,6 +20,7 @@ module.exports.onStart = function () {
     const {
         readConfig,
         writeConfig,
+        backupConfig,
         deleteConfig,
         tryFixConfigPermissions
     } = require('./utils/configuration.js');
@@ -37,7 +38,8 @@ module.exports.onStart = function () {
     const { isLoopback, isAllowedLocalRequest, createWebSocketServer } = require('./utils/requestGuard.js');
     const { homedir, networkInterfaces, tmpdir } = require('os');
     const { execSync } = require('child_process');
-    const AccessInfoHTMLPage = require('./utils/HTMLPage.js');
+    const { randomBytes } = require('crypto');
+    const { createCertificatePage } = require('./utils/certificatePage.js');
     const GitHubTokenHTMLPage = require('./utils/GitHubTokenHTMLPage.js');
     // The /remote dashboard is plain static files (ES5 JS, so any browser
     // works). Read once here; ncc copies them next to dist/index.js.
@@ -683,7 +685,8 @@ module.exports.onStart = function () {
                     // Check if we have author and distributor certificates
                     const config = readConfig();
                     if (!config.authorCert || !config.distributorCert || !config.password) {
-                        wsConn.send(wsConn.Event(Events.InstallPackage, { response: 2 }));
+                        certificatePage.open();
+                        wsConn.send(wsConn.Event(Events.InstallPackage, { response: 2, pin: REMOTE_PIN }));
                         return false;
                     }
                 }
@@ -811,16 +814,16 @@ module.exports.onStart = function () {
         });
     });
 
-    const appAccess = express();
-    appAccess.use(express.urlencoded({ extended: false }));
-    appAccess.use((request, response) => {
-        if (request.method !== 'GET') {
-            const body = JSON.parse(request.body.code);
-            const accessInfo = { accessToken: body.access_token, userId: body.userId };
-            const password = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-4);
+    // Takes the Samsung sign-in; only listens while a certificate is needed.
+    const certificatePage = createCertificatePage({
+        port: 4794,
+        checkPin,
+        onAccessInfo: (info, response) => {
+            const accessInfo = { accessToken: info.access_token, userId: info.userId };
+            const password = randomBytes(18).toString('hex');
             const authorInfo = {
                 name: 'TizenAppManager',
-                email: body.inputEmailID,
+                email: info.inputEmailID,
                 password,
                 privilegeLevel: 'Partner'
             };
@@ -840,16 +843,18 @@ module.exports.onStart = function () {
                                 console.log('Device profile pushed to TV');
                             });
                         }
+                        backupConfig();
                         writeConfig(currentConfig);
                         if (wsClient) wsClient.send(wsClient.Event(Events.InstallPackage, { response: 1 }));
                         response.status(200).send('Certificate creation was successful. You can now close this window.');
+                        certificatePage.close();
                     })
                     .catch(err => { response.status(500).json({ error: err.message }); });
             }
 
             if (isTV) {
                 if (!adbClient && !isConnected) {
-                    createAdbConnection().then(adbClient => {
+                    createAdbConnection().then(() => {
                         createCert();
                     }).catch(err => {
                         response.status(500).json({ error: err.message });
@@ -859,12 +864,8 @@ module.exports.onStart = function () {
                 response.send('Connection between the TV and the device was broken. Please reconnect to your TV from the previous page and try again.');
                 if (wsClient) wsClient.send(wsClient.Event(Events.ConnectToTV, { success: false }))
             } else createCert();
-        } else {
-            response.send(AccessInfoHTMLPage);
         }
     });
-
-    appAccess.listen(4794);
 };
 
 !isTV && module.exports.onStart();

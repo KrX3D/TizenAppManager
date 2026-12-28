@@ -33,6 +33,7 @@
         "resigningRequiredPCDesc": "Since Tizen 7, all packages must be resigned with a Samsung Certificate.\nPlease click the button below to sign in to your Samsung account.",
         "resigningRequiredOpenAuthButton": "Sign in to Samsung Account",
         "resigningRequiredAccessInfo": "After copying the JSON response, go into http://{{ip}}:4794 and paste it into the input field and press the \"Submit\" button.",
+        "resigningPin": "PIN for this page: {{pin}}",
         "resigningDeviceSameNetwork": "Make sure your device is on the same network as your TV."
     },
     "installer": {
